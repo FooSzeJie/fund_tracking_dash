@@ -1,0 +1,830 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-26T19:45:00Z",
+  "title": "Design System: Personal Finance Tracking Superadmin — Obsidian Rail Studio",
+  "extensions": {
+    "colorMeta": {
+      "obsidian-rail": {
+        "role": "primary",
+        "displayName": "Obsidian Rail",
+        "canonical": "#0F172A",
+        "tonalRamp": [
+          "#070B14",
+          "#0F172A",
+          "#1E293B",
+          "#334155",
+          "#475569",
+          "#64748B",
+          "#94A3B8",
+          "#E2E8F0"
+        ]
+      },
+      "rail-muted-ink": {
+        "role": "neutral",
+        "displayName": "Rail Muted Ink",
+        "canonical": "#94A3B8",
+        "tonalRamp": [
+          "#18202C",
+          "#283548",
+          "#3F5068",
+          "#5B6E87",
+          "#788BA3",
+          "#94A3B8",
+          "#BCC7D6",
+          "#E6EBF2"
+        ]
+      },
+      "studio-canvas": {
+        "role": "neutral",
+        "displayName": "Studio Canvas",
+        "canonical": "#F8FAFC",
+        "tonalRamp": [
+          "#141A24",
+          "#263142",
+          "#3E4E65",
+          "#5D6E85",
+          "#8494AA",
+          "#B0BCCB",
+          "#DCE3EC",
+          "#F8FAFC"
+        ]
+      },
+      "studio-card": {
+        "role": "neutral",
+        "displayName": "Studio Card",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#111827",
+          "#1F2937",
+          "#374151",
+          "#6B7280",
+          "#9CA3AF",
+          "#D1D5DB",
+          "#F3F4F6",
+          "#FFFFFF"
+        ]
+      },
+      "studio-well": {
+        "role": "neutral",
+        "displayName": "Studio Well",
+        "canonical": "#F1F5F9",
+        "tonalRamp": [
+          "#161D27",
+          "#273344",
+          "#405066",
+          "#617289",
+          "#8898AD",
+          "#B4C0CF",
+          "#D8E0E9",
+          "#F1F5F9"
+        ]
+      },
+      "hairline-slate": {
+        "role": "neutral",
+        "displayName": "Hairline Slate",
+        "canonical": "#E2E8F0",
+        "tonalRamp": [
+          "#181F2A",
+          "#293446",
+          "#415068",
+          "#607089",
+          "#8595AC",
+          "#AEBACB",
+          "#CBD5E1",
+          "#E2E8F0"
+        ]
+      },
+      "control-slate": {
+        "role": "neutral",
+        "displayName": "Control Slate",
+        "canonical": "#CBD5E1",
+        "tonalRamp": [
+          "#1A212B",
+          "#2B3645",
+          "#435266",
+          "#627389",
+          "#8796AA",
+          "#AAB6C6",
+          "#CBD5E1",
+          "#EBF0F5"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#475569",
+        "tonalRamp": [
+          "#151B24",
+          "#252F3E",
+          "#374558",
+          "#475569",
+          "#66768C",
+          "#8E9CB0",
+          "#BAC4D2",
+          "#E7EBF1"
+        ]
+      },
+      "slate-other": {
+        "role": "tertiary",
+        "displayName": "Slate Other",
+        "canonical": "#64748B",
+        "tonalRamp": [
+          "#181E27",
+          "#293342",
+          "#3F4D61",
+          "#52637A",
+          "#64748B",
+          "#8E9CB0",
+          "#BAC4D2",
+          "#E7ECF2"
+        ]
+      },
+      "royal-blue": {
+        "role": "primary",
+        "displayName": "Royal Blue",
+        "canonical": "#2563EB",
+        "tonalRamp": [
+          "#0F2257",
+          "#173482",
+          "#1E47B5",
+          "#2563EB",
+          "#4F83F2",
+          "#80A7F7",
+          "#B7CEFB",
+          "#EFF6FF"
+        ]
+      },
+      "royal-blue-deep": {
+        "role": "primary",
+        "displayName": "Royal Blue Deep",
+        "canonical": "#1D4ED8",
+        "tonalRamp": [
+          "#0C1D4E",
+          "#142E7B",
+          "#1D4ED8",
+          "#3266EA",
+          "#5C8AF2",
+          "#8DB0F7",
+          "#C1D5FB",
+          "#EBF2FE"
+        ]
+      },
+      "royal-blue-soft": {
+        "role": "primary",
+        "displayName": "Royal Blue Soft",
+        "canonical": "#EFF6FF",
+        "tonalRamp": [
+          "#12244A",
+          "#1E3A73",
+          "#2E549F",
+          "#4A74C7",
+          "#739AE0",
+          "#A3BEF0",
+          "#CFE0FB",
+          "#EFF6FF"
+        ]
+      },
+      "fx-ice-border": {
+        "role": "primary",
+        "displayName": "FX Ice Border",
+        "canonical": "#BFDBFE",
+        "tonalRamp": [
+          "#132544",
+          "#203C6D",
+          "#32599B",
+          "#4D7BC4",
+          "#729EE0",
+          "#9BC0F2",
+          "#BFDBFE",
+          "#EAF3FF"
+        ]
+      },
+      "emerald-savings": {
+        "role": "secondary",
+        "displayName": "Fresh Emerald",
+        "canonical": "#059669",
+        "tonalRamp": [
+          "#062E22",
+          "#084C37",
+          "#06704F",
+          "#059669",
+          "#2BB98A",
+          "#63D4AE",
+          "#A4EAD2",
+          "#ECFDF5"
+        ]
+      },
+      "emerald-savings-ink": {
+        "role": "secondary",
+        "displayName": "Emerald Savings Ink",
+        "canonical": "#047857",
+        "tonalRamp": [
+          "#052A1F",
+          "#074534",
+          "#047857",
+          "#109B74",
+          "#34C198",
+          "#6EDAB9",
+          "#ADEED9",
+          "#E6FAF3"
+        ]
+      },
+      "emerald-savings-soft": {
+        "role": "secondary",
+        "displayName": "Emerald Savings Soft",
+        "canonical": "#ECFDF5",
+        "tonalRamp": [
+          "#0D3529",
+          "#155642",
+          "#1E7B5F",
+          "#35A281",
+          "#61C4A5",
+          "#94DEC7",
+          "#C5F1E3",
+          "#ECFDF5"
+        ]
+      },
+      "emerald-chart": {
+        "role": "secondary",
+        "displayName": "Emerald Chart",
+        "canonical": "#10B981",
+        "tonalRamp": [
+          "#073324",
+          "#0B543C",
+          "#0E7D58",
+          "#10B981",
+          "#38CE9B",
+          "#6FE0B8",
+          "#ACEFD6",
+          "#E9FBF4"
+        ]
+      },
+      "amber-travel": {
+        "role": "secondary",
+        "displayName": "Warm Amber",
+        "canonical": "#D97706",
+        "tonalRamp": [
+          "#3D2003",
+          "#663605",
+          "#9C5306",
+          "#D97706",
+          "#F29A2E",
+          "#F8BA68",
+          "#FCDAA6",
+          "#FFFBEB"
+        ]
+      },
+      "amber-travel-ink": {
+        "role": "secondary",
+        "displayName": "Amber Travel Ink",
+        "canonical": "#B45309",
+        "tonalRamp": [
+          "#381A04",
+          "#5E2B07",
+          "#8B3F09",
+          "#B45309",
+          "#DB7A24",
+          "#EEAA5E",
+          "#F8D4A4",
+          "#FEF5E7"
+        ]
+      },
+      "amber-travel-soft": {
+        "role": "secondary",
+        "displayName": "Amber Travel Soft",
+        "canonical": "#FFFBEB",
+        "tonalRamp": [
+          "#3D2F10",
+          "#634D1A",
+          "#8E7026",
+          "#B8953A",
+          "#D9B85F",
+          "#EDD591",
+          "#F9EAC0",
+          "#FFFBEB"
+        ]
+      },
+      "amber-chart": {
+        "role": "secondary",
+        "displayName": "Amber Chart",
+        "canonical": "#F59E0B",
+        "tonalRamp": [
+          "#422903",
+          "#6E4505",
+          "#A36807",
+          "#D68909",
+          "#F59E0B",
+          "#F9BC4D",
+          "#FCDA94",
+          "#FEF5DD"
+        ]
+      },
+      "soft-violet": {
+        "role": "tertiary",
+        "displayName": "Soft Violet",
+        "canonical": "#7C3AED",
+        "tonalRamp": [
+          "#24104A",
+          "#3C1B7A",
+          "#5A28B5",
+          "#7C3AED",
+          "#9B67F3",
+          "#BA96F7",
+          "#DAC6FB",
+          "#F5F3FF"
+        ]
+      },
+      "soft-violet-wash": {
+        "role": "tertiary",
+        "displayName": "Soft Violet Wash",
+        "canonical": "#F5F3FF",
+        "tonalRamp": [
+          "#271E47",
+          "#3F3273",
+          "#5B4BA3",
+          "#7D6EC9",
+          "#A396E0",
+          "#C6BDF0",
+          "#E1DCFA",
+          "#F5F3FF"
+        ]
+      },
+      "violet-chart": {
+        "role": "tertiary",
+        "displayName": "Violet Chart",
+        "canonical": "#8B5CF6",
+        "tonalRamp": [
+          "#26164D",
+          "#402580",
+          "#5F38B8",
+          "#774CE0",
+          "#8B5CF6",
+          "#AE8CF9",
+          "#D1BFFC",
+          "#F2ECFE"
+        ]
+      },
+      "crimson-alert": {
+        "role": "tertiary",
+        "displayName": "Crimson Alert",
+        "canonical": "#E11D48",
+        "tonalRamp": [
+          "#450816",
+          "#730E24",
+          "#AC1637",
+          "#E11D48",
+          "#EF4B6E",
+          "#F5809A",
+          "#FAB7C6",
+          "#FFF1F2"
+        ]
+      },
+      "crimson-alert-soft": {
+        "role": "tertiary",
+        "displayName": "Crimson Alert Soft",
+        "canonical": "#FFF1F2",
+        "tonalRamp": [
+          "#471B20",
+          "#732C34",
+          "#A1414C",
+          "#C9626D",
+          "#E08992",
+          "#F0B2B9",
+          "#FAD6DA",
+          "#FFF1F2"
+        ]
+      },
+      "dark-obsidian-rail": {
+        "role": "primary",
+        "displayName": "Dark Obsidian Rail",
+        "canonical": "#070B14",
+        "tonalRamp": [
+          "#04060B",
+          "#070B14",
+          "#121A2B",
+          "#222E46",
+          "#394A69",
+          "#5E7191",
+          "#93A3BC",
+          "#D5DDE8"
+        ]
+      },
+      "dark-studio-canvas": {
+        "role": "neutral",
+        "displayName": "Dark Studio Canvas",
+        "canonical": "#0B1120",
+        "tonalRamp": [
+          "#060912",
+          "#0B1120",
+          "#162139",
+          "#263656",
+          "#405378",
+          "#697C9F",
+          "#A0AEC7",
+          "#DCE2EC"
+        ]
+      },
+      "dark-studio-card": {
+        "role": "neutral",
+        "displayName": "Dark Studio Card",
+        "canonical": "#111827",
+        "tonalRamp": [
+          "#090D16",
+          "#111827",
+          "#1E293B",
+          "#334155",
+          "#4F6078",
+          "#76879F",
+          "#ABB7C8",
+          "#E0E5EC"
+        ]
+      },
+      "dark-studio-popover": {
+        "role": "neutral",
+        "displayName": "Dark Studio Popover",
+        "canonical": "#161F32",
+        "tonalRamp": [
+          "#0B101B",
+          "#161F32",
+          "#24314D",
+          "#38496B",
+          "#55678C",
+          "#7D8EAE",
+          "#B0BCCF",
+          "#E2E6EE"
+        ]
+      },
+      "dark-studio-well": {
+        "role": "neutral",
+        "displayName": "Dark Studio Well",
+        "canonical": "#1E293B",
+        "tonalRamp": [
+          "#0F1520",
+          "#1E293B",
+          "#2F3E56",
+          "#465874",
+          "#657895",
+          "#8C9DB5",
+          "#B9C4D4",
+          "#E4E8EF"
+        ]
+      },
+      "dark-control-slate": {
+        "role": "neutral",
+        "displayName": "Dark Control Slate",
+        "canonical": "#334155",
+        "tonalRamp": [
+          "#161D26",
+          "#242F3E",
+          "#334155",
+          "#4D5E76",
+          "#6E8099",
+          "#96A4B8",
+          "#C1CAD6",
+          "#E7EBF0"
+        ]
+      },
+      "dark-royal-blue": {
+        "role": "primary",
+        "displayName": "Dark Royal Blue",
+        "canonical": "#3B82F6",
+        "tonalRamp": [
+          "#11264D",
+          "#1C3E80",
+          "#275BB8",
+          "#3B82F6",
+          "#649DF8",
+          "#90B9FA",
+          "#C0D7FC",
+          "#EBF2FE"
+        ]
+      },
+      "dark-royal-blue-ink": {
+        "role": "primary",
+        "displayName": "Dark Royal Blue Ink",
+        "canonical": "#93C5FD",
+        "tonalRamp": [
+          "#142742",
+          "#22416E",
+          "#3361A3",
+          "#4A83D1",
+          "#6CA4EB",
+          "#93C5FD",
+          "#C2DFFE",
+          "#EAF4FF"
+        ]
+      },
+      "dark-daily-sky": {
+        "role": "primary",
+        "displayName": "Dark Daily Sky",
+        "canonical": "#60A5FA",
+        "tonalRamp": [
+          "#122642",
+          "#1E3F6E",
+          "#2D5EA3",
+          "#4080D4",
+          "#60A5FA",
+          "#8CC0FB",
+          "#B9D9FD",
+          "#E2EFFD"
+        ]
+      },
+      "dark-emerald-savings": {
+        "role": "secondary",
+        "displayName": "Dark Fresh Emerald",
+        "canonical": "#34D399",
+        "tonalRamp": [
+          "#0B3325",
+          "#12543D",
+          "#1B7D5A",
+          "#25A87A",
+          "#34D399",
+          "#6CE2B7",
+          "#A8F0D6",
+          "#E4FAF2"
+        ]
+      },
+      "dark-emerald-ink": {
+        "role": "secondary",
+        "displayName": "Dark Emerald Ink",
+        "canonical": "#6EE7B7",
+        "tonalRamp": [
+          "#103628",
+          "#1A5942",
+          "#278261",
+          "#3AA881",
+          "#52CA9F",
+          "#6EE7B7",
+          "#A8F3D6",
+          "#E6FCF3"
+        ]
+      },
+      "dark-amber-travel": {
+        "role": "secondary",
+        "displayName": "Dark Warm Amber",
+        "canonical": "#FBBF24",
+        "tonalRamp": [
+          "#422D05",
+          "#6E4C0A",
+          "#A37211",
+          "#D4981A",
+          "#FBBF24",
+          "#FCD364",
+          "#FDE5A2",
+          "#FEF5D6"
+        ]
+      },
+      "dark-amber-ink": {
+        "role": "secondary",
+        "displayName": "Dark Amber Ink",
+        "canonical": "#FDE68A",
+        "tonalRamp": [
+          "#423610",
+          "#6E5A1A",
+          "#9E8227",
+          "#C9A83B",
+          "#E8CA5F",
+          "#FDE68A",
+          "#FEF1BC",
+          "#FFFAE6"
+        ]
+      },
+      "dark-soft-violet": {
+        "role": "tertiary",
+        "displayName": "Dark Soft Violet",
+        "canonical": "#A78BFA",
+        "tonalRamp": [
+          "#281A4D",
+          "#422C80",
+          "#6142B8",
+          "#805EE0",
+          "#A78BFA",
+          "#C2AFFC",
+          "#DDD2FD",
+          "#F4F0FE"
+        ]
+      },
+      "dark-crimson-alert": {
+        "role": "tertiary",
+        "displayName": "Dark Crimson Alert",
+        "canonical": "#FB7185",
+        "tonalRamp": [
+          "#47121B",
+          "#751E2C",
+          "#A82D41",
+          "#D6455D",
+          "#FB7185",
+          "#FC9AA9",
+          "#FDC4CD",
+          "#FEE9EC"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "kpi-figure": {
+        "displayName": "KPI Figure",
+        "purpose": "Primary tabular metric values inside the 4-card Overview KPI ribbon and Growth summary cards."
+      },
+      "page-title": {
+        "displayName": "Page Title",
+        "purpose": "Top-level view headings across Overview, User Growth, Daily vs. Travel, Categories, and Payment Methods."
+      },
+      "section-title": {
+        "displayName": "Section Title",
+        "purpose": "Studio Card headers, chart card titles, table headers, and brand wordmark."
+      },
+      "nav-label": {
+        "displayName": "Nav Label",
+        "purpose": "Primary navigation destination links inside the Obsidian left rail."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Page subtitles, corridor and payment-tag row names, and operational invariant notices."
+      },
+      "control-label": {
+        "displayName": "Control & Table Label",
+        "purpose": "Header actions, month stepper, currency selector, chart tabs, inline legends, and tabular table cells."
+      },
+      "micro-badge": {
+        "displayName": "Micro Badge",
+        "purpose": "MoM delta pills, System/Custom origin badges, sample-data chips, privacy pill copy, and keyboard shortcut keycaps."
+      }
+    },
+    "shadows": [
+      {
+        "name": "studio-card-light",
+        "value": "0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02)",
+        "purpose": "Default whisper elevation for all .studio-card containers in Light Mode."
+      },
+      {
+        "name": "studio-card-dark",
+        "value": "0 1px 2px rgba(0, 0, 0, 0.35)",
+        "purpose": "Quiet grounding shadow for .studio-card containers in Dark Mode."
+      },
+      {
+        "name": "tab-active",
+        "value": "0 1px 2px rgba(15, 23, 42, 0.05)",
+        "purpose": "Active tab indicator inside segmented scope switchers and chart metric tabs."
+      },
+      {
+        "name": "popover-float",
+        "value": "0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04)",
+        "purpose": "Floating Recharts tooltips over area, bar, line, and donut charts."
+      },
+      {
+        "name": "dialog-modal",
+        "value": "0 20px 25px -5px rgba(15, 23, 42, 0.14), 0 8px 10px -6px rgba(15, 23, 42, 0.08)",
+        "purpose": "Elevated Ctrl K command search modal over the dark scrim."
+      }
+    ],
+    "motion": [
+      {
+        "name": "transition-fast",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Scope isolation opacity dimming (45%) and hover/focus color transitions across rail items, buttons, and tabs."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Honors prefers-reduced-motion globally while keeping Recharts renders instant (isAnimationActive={false})."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "max-canvas",
+        "value": "1440px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Obsidian Sidebar Nav Item",
+      "kind": "nav",
+      "refersTo": "rail-nav-item",
+      "description": "Primary navigation links inside the deep obsidian rail showing active translucent highlight and slate-muted resting states.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-rail-link ds-rail-active\" href=\"#\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/></svg><span>Overview</span></a><a class=\"ds-rail-link\" href=\"#\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/></svg><span>Daily vs. Travel</span></a></nav>",
+      "css": ".ds-rail{background:#0F172A;padding:12px;border-radius:14px;display:flex;flex-direction:column;gap:4px;max-width:232px;font-family:'Geist Variable','Inter',-apple-system,sans-serif}.ds-rail-link{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;font-size:13.5px;font-weight:500;line-height:1.35;color:#94A3B8;text-decoration:none;transition:background-color 150ms cubic-bezier(0.4,0,0.2,1),color 150ms cubic-bezier(0.4,0,0.2,1)}.ds-rail-link:hover{background:rgba(255,255,255,0.08);color:#FFFFFF}.ds-rail-link:focus-visible{outline:2px solid #60A5FA;outline-offset:1px}.ds-rail-link:active{background:rgba(255,255,255,0.16)}.ds-rail-active{background:rgba(255,255,255,0.13);color:#FFFFFF;font-weight:600}"
+    },
+    {
+      "name": "Primary Export Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Compact 36px obsidian primary CTA in the utility header for downloading privacy-safe aggregate CSV summaries.",
+      "html": "<button class=\"ds-btn-export\" type=\"button\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/></svg><span>Export CSV</span></button>",
+      "css": ".ds-btn-export{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:none;border-radius:10px;background:#0F172A;color:#FFFFFF;font-family:'Geist Variable','Inter',-apple-system,sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:opacity 150ms cubic-bezier(0.4,0,0.2,1),transform 100ms ease}.ds-btn-export:hover{opacity:0.9}.ds-btn-export:focus-visible{outline:2px solid #2563EB;outline-offset:2px}.ds-btn-export:active{transform:translateY(1px)}.ds-btn-export:disabled{opacity:0.4;cursor:not-allowed}"
+    },
+    {
+      "name": "Studio KPI Card",
+      "kind": "card",
+      "refersTo": "studio-card",
+      "description": "Elevated 16px-radius metric card pairing a semantic soft-tinted icon tile, tabular delta pill, 26px KPI readout, and cohort subtitle.",
+      "html": "<article class=\"ds-kpi\"><div class=\"ds-kpi-top\"><div class=\"ds-kpi-ico\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg></div><span class=\"ds-kpi-delta\">+14.2%</span></div><div class=\"ds-kpi-body\"><div class=\"ds-kpi-label\">Monthly Active Users</div><div class=\"ds-kpi-val\">12,480</div><p class=\"ds-kpi-sub\">1,840 new sign-ups · 71.4% D30</p></div></article>",
+      "css": ".ds-kpi{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:20px;box-shadow:0 1px 3px rgba(15,23,42,0.04),0 1px 2px rgba(15,23,42,0.02);max-width:290px;font-family:'Geist Variable','Inter',-apple-system,sans-serif}.ds-kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.ds-kpi-ico{width:36px;height:36px;border-radius:10px;background:#EFF6FF;color:#2563EB;display:flex;align-items:center;justify-content:center}.ds-kpi-delta{border-radius:9999px;background:#ECFDF5;color:#047857;padding:2px 10px;font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}.ds-kpi-body{margin-top:14px}.ds-kpi-label{font-size:12.5px;font-weight:500;color:#475569}.ds-kpi-val{margin-top:4px;font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-0.025em;color:#0F172A;font-variant-numeric:tabular-nums}.ds-kpi-sub{margin:6px 0 0;font-size:12px;line-height:1.35;color:#475569;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Segmented Scope Switcher",
+      "kind": "chip",
+      "refersTo": "scope-switcher-tray",
+      "description": "Three-way pill switcher isolating All Separated, Daily Only, or Travel Groups without ever summing both ledgers.",
+      "html": "<div class=\"ds-seg\" role=\"tablist\" aria-label=\"Analytics scope\"><button class=\"ds-seg-btn ds-seg-on\" type=\"button\" role=\"tab\" aria-selected=\"true\">All Separated</button><button class=\"ds-seg-btn\" type=\"button\" role=\"tab\" aria-selected=\"false\">Daily Only</button><button class=\"ds-seg-btn\" type=\"button\" role=\"tab\" aria-selected=\"false\">Travel Groups</button></div>",
+      "css": ".ds-seg{display:inline-flex;align-items:center;gap:2px;padding:4px;border-radius:12px;background:#F1F5F9;font-family:'Geist Variable','Inter',-apple-system,sans-serif}.ds-seg-btn{border:none;background:transparent;border-radius:9px;padding:6px 12px;font-size:12px;font-weight:600;color:#475569;cursor:pointer;transition:background-color 150ms cubic-bezier(0.4,0,0.2,1),color 150ms cubic-bezier(0.4,0,0.2,1)}.ds-seg-btn:hover{color:#0F172A}.ds-seg-btn:focus-visible{outline:2px solid #2563EB;outline-offset:1px}.ds-seg-btn:active{transform:scale(0.98)}.ds-seg-on{background:#FFFFFF;color:#0F172A;box-shadow:0 1px 2px rgba(15,23,42,0.05)}"
+    },
+    {
+      "name": "Privacy Status Badge",
+      "kind": "chip",
+      "refersTo": "privacy-status-badge",
+      "description": "Persistent emerald shield status indicator in the Obsidian rail confirming aggregated cohort metrics only.",
+      "html": "<div class=\"ds-rail-wrap\"><div class=\"ds-privacy\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/></svg><span>Aggregated data only · Zero PII</span></div></div>",
+      "css": ".ds-rail-wrap{background:#0F172A;padding:12px;border-radius:14px;display:inline-block;font-family:'Geist Variable','Inter',-apple-system,sans-serif}.ds-privacy{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.12);color:#6EE7B7;font-size:11.5px;font-weight:600;line-height:1.35}.ds-privacy svg{color:#34D399;flex-shrink:0}"
+    },
+    {
+      "name": "Paired Payment-Tag Bar Row",
+      "kind": "custom",
+      "refersTo": "studio-card",
+      "description": "Signature non-blended payment-method row pairing a Royal Blue Daily track above a Warm Amber Travel track with tabular share labels.",
+      "html": "<div class=\"ds-pm-card\"><div class=\"ds-pm-row\"><strong class=\"ds-pm-name\">TNG eWallet</strong><div class=\"ds-pm-bars\"><div class=\"ds-pm-track\"><span class=\"ds-pm-daily\" style=\"width:41%\"></span></div><div class=\"ds-pm-track\"><span class=\"ds-pm-travel\" style=\"width:11%\"></span></div></div><div class=\"ds-pm-vals\"><span class=\"ds-pm-dval\">41.2% Daily</span><span class=\"ds-pm-tval\">11.4% Travel</span></div></div></div>",
+      "css": ".ds-pm-card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:14px 20px;box-shadow:0 1px 3px rgba(15,23,42,0.04),0 1px 2px rgba(15,23,42,0.02);max-width:480px;font-family:'Geist Variable','Inter',-apple-system,sans-serif}.ds-pm-row{display:grid;grid-template-columns:108px 1fr auto;align-items:center;gap:12px;font-size:13px}.ds-pm-name{font-weight:600;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-pm-bars{display:flex;flex-direction:column;gap:6px}.ds-pm-track{height:6px;width:100%;border-radius:9999px;background:#F1F5F9;overflow:hidden}.ds-pm-daily{display:block;height:100%;border-radius:9999px;background:#2563EB}.ds-pm-travel{display:block;height:100%;border-radius:9999px;background:#F59E0B}.ds-pm-vals{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.ds-pm-dval{color:#1D4ED8}.ds-pm-tval{color:#B45309}"
+    },
+    {
+      "name": "Command Search Trigger",
+      "kind": "input",
+      "refersTo": "command-search-trigger",
+      "description": "Header quick-jump button opening the Ctrl K command palette across views, FX corridors, and categories.",
+      "html": "<button class=\"ds-cmd\" type=\"button\"><span class=\"ds-cmd-left\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><span>Jump to views, FX pairs, categories...</span></span><kbd class=\"ds-cmd-kbd\">Ctrl K</kbd></button>",
+      "css": ".ds-cmd{display:inline-flex;align-items:center;justify-content:space-between;width:304px;height:36px;padding:0 12px;border:none;border-radius:12px;background:rgba(241,245,249,0.85);color:#475569;font-family:'Geist Variable','Inter',-apple-system,sans-serif;font-size:12px;cursor:pointer;transition:background-color 150ms cubic-bezier(0.4,0,0.2,1)}.ds-cmd:hover{background:#F1F5F9}.ds-cmd:focus-visible{outline:2px solid #2563EB;outline-offset:2px}.ds-cmd:active{background:#E2E8F0}.ds-cmd-left{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ds-cmd-kbd{border:1px solid #E2E8F0;background:#FFFFFF;border-radius:6px;padding:2px 6px;font-family:inherit;font-size:10.5px;font-weight:600;color:#475569;flex-shrink:0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Obsidian Rail Studio",
+    "overview": "Obsidian Rail Studio anchors the desktop analytics console with a permanently dark, low-glare Obsidian Slate navigation rail (#0F172A in Light Mode, #070B14 in Dark Mode) paired against an open, calm Studio Canvas (#F8FAFC Light, #0B1120 Dark). Rather than crowding operational telemetry into boxed wireframes or washing screens in tinted chrome, every metric, smooth area chart, donut ring, and ranking table breathes inside a crisp Studio Card (#FFFFFF / #111827) bordered by a quiet 1px hairline and a barely perceptible elevation shadow.\n\nColor carries strict analytical discipline across both Light and Dark themes: Royal Blue (#2563EB / #3B82F6 / #60A5FA) governs Daily volume, brand crests, FX corridors, and focus states; Fresh Emerald (#059669 / #10B981 / #34D399) marks savings health, positive growth, and privacy posture; Warm Amber (#D97706 / #F59E0B / #FBBF24) isolates Travel & Event Group data; Soft Violet (#7C3AED / #8B5CF6 / #A78BFA) highlights custom user adoption; and Crimson (#E11D48 / #FB7185) stays strictly reserved for destructive states, error recovery, and over-budget indicators. Confirmed visual rejections are binding: no warm-cream serif editorial templates, no glassmorphism or backdrop blur, no glowing dark-mode neon gradients, no blended Daily + Travel volume charts, and no nested bordered cards.",
+    "keyCharacteristics": [
+      "Committed Obsidian Slate left navigation rail (248px desktop, 264px slide-over drawer) with translucent hover/active surfaces, a Royal Blue brand crest, an emerald aggregated-only privacy badge, and inline Light/Dark and EN/中文 toggles.",
+      "Airy cool-slate Studio Canvas holding independently framed 16px-radius Studio Cards separated by 16px grid gutters and 1px hairlines.",
+      "Strict Royal Blue versus Warm Amber visual encoding keeping Everyday Daily Spending and Travel & Event Groups permanently unblended across charts, tables, and payment-tag rows.",
+      "Single geometric sans stack (Geist Variable with CJK fallbacks) paired with mandatory tabular-nums across every KPI, delta pill, axis tick, locked FX rate, and percentage column.",
+      "First-class Light and Dark token parity engineered to WCAG 2.1 AA contrast with full English and Simplified Chinese layout resilience."
+    ],
+    "rules": [
+      {
+        "name": "The Obsidian Anchor Rule",
+        "body": "The left navigation rail stays deep Obsidian (#0F172A Light / #070B14 Dark) in every appearance mode, relying on crisp white active labels over translucent white surfaces (rgba(255, 255, 255, 0.13)) and slate-muted inactive items (#94A3B8) so navigation weight never competes with charts on the workspace canvas.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Ledger Color Rule",
+        "body": "Everyday Daily Spending (DAILY) claims Royal Blue (#2563EB / #60A5FA) and isolated Travel & Event Groups (GROUP) claim Warm Amber (#D97706 / #F59E0B / #FBBF24); never blend both ledgers into one stacked sum, single bar, or shared color series.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Precision Rule",
+        "body": "Every monetary total, MoM delta pill, savings percentage, cohort count, locked FX rate, chart tooltip value, and table numeric column applies font-variant-numeric: tabular-nums with right alignment in tables so decimals and currency codes align cleanly across MYR, SGD, and USD.",
+        "section": "typography"
+      },
+      {
+        "name": "The Quiet Canvas Rule",
+        "body": "Keep chrome flat and matte: zero backdrop-filter glassmorphism, zero gradient card fills, and zero colored glow shadows; reserve gradients exclusively for the 36px Royal Blue brand crest and subtle 20% -> 0% area-chart fills beneath data strokes.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Zero-Nested-Card Rule",
+        "body": "Never place a bordered .studio-card inside another .studio-card. Group inner metric pairs inside borderless tonal wells (bg-muted/60, 12px radius) and separate repeating rows with 1px divide-border hairlines.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the Obsidian navigation rail (#0F172A Light / #070B14 Dark) permanently anchored in both modes and use translucent white wells (rgba(255, 255, 255, 0.06–0.13)) for rail hierarchy.",
+      "Do encode Everyday Daily Spending strictly in Royal Blue (#2563EB / #60A5FA) and isolated Travel & Event Groups strictly in Warm Amber (#D97706 / #F59E0B / #FBBF24) across every chart, legend, badge, and payment-tag bar.",
+      "Do apply tabular-nums on every KPI figure, MoM delta pill, FX conversion rate, chart axis, tooltip, and table column, with right-aligned numeric table columns.",
+      "Do frame top-level analytics modules as single .studio-card containers (16px radius, 1px hairline-slate / dark-studio-well border, 20px padding) separated by 16px–20px breathing gaps.",
+      "Do label synthetic preview datasets clearly, preserve strict aggregated-only privacy posture, and maintain full Light/Dark and English/Simplified Chinese (en/zh) copy parity without truncation."
+    ],
+    "donts": [
+      "Don't combine Daily Spending and Travel Group volume into one blended total, stacked area, or single progress bar.",
+      "Don't introduce warm-cream serif editorial palettes, backdrop-filter glassmorphism, glowing neon dark-mode gradients, or nested bordered cards inside .studio-card surfaces.",
+      "Don't display wallet balances, bank account balances, account-to-account transfers, or individual user notes, receipts, or personal salaries anywhere in the console.",
+      "Don't use Crimson (#E11D48 / #FB7185) for primary brand actions or routine navigation—keep it exclusively for destructive states, fetch errors, and over-budget indicators.",
+      "Don't leave chart entry animations running (isAnimationActive={false}) or omit visible :focus-visible rings (#2563EB Light / #60A5FA Dark) on interactive tabs, rail links, and filters."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "cea04936cb625d17b24804148ba590433379164bb33a6d3f157e978192758eb5"
+  }
+}
