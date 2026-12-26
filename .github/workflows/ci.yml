@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [deploy]
   push:
-    branches: [dev, deploy]
+    branches: [deploy]
 
 concurrency:
   group: ci-${{ github.ref }}
