@@ -7,7 +7,7 @@ import { env } from "@/config/env"
  */
 export const httpClient = axios.create({
   baseURL: env.apiBaseUrl,
-  timeout: 12_000,
+  timeout: env.apiTimeoutMs,
   headers: {
     "Content-Type": "application/json",
   },
