@@ -71,7 +71,7 @@ export function CurrencyMenu({
         <div
           role="listbox"
           aria-label={t.controls.currencyLabel}
-          className="absolute top-[calc(100%+6px)] right-0 z-40 w-60 overflow-hidden rounded-xl border border-border bg-popover p-1.5 shadow-lg"
+          className="absolute top-[calc(100%+6px)] right-0 z-40 w-[min(15rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-border bg-popover p-1.5 shadow-lg"
         >
           <div className="max-h-64 space-y-0.5 overflow-y-auto">
             {currencies.map((item) => {

@@ -105,7 +105,7 @@ export function AddCurrencyDialog({
       onClick={handleClose}
     >
       <div
-        className="w-full max-w-[460px] rounded-2xl border border-border bg-card p-6 shadow-xl"
+        className="max-h-[90vh] w-full max-w-[460px] overflow-y-auto rounded-2xl border border-border bg-card p-5 shadow-xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">

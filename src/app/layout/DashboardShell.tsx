@@ -19,6 +19,7 @@ import {
 } from "@/features/analytics/utils/export-analytics"
 import { LogoutConfirmDialog } from "@/features/auth/components/LogoutConfirmDialog"
 import { useI18n } from "@/i18n/I18nContext"
+import type { StoredAdminProfile } from "@/shared/api/http-client"
 import type {
   CurrencyDefinition,
   ReportingCurrency,
@@ -33,6 +34,7 @@ interface DashboardShellProps {
   onAddCurrency: (definition: CurrencyDefinition) => void
   onRemoveCurrency: (code: string) => void
   onLogout: () => void
+  admin?: StoredAdminProfile | null
   snapshot?: PlatformAnalyticsSnapshot
   children: ReactNode
 }
@@ -46,6 +48,7 @@ export function DashboardShell({
   onAddCurrency,
   onRemoveCurrency,
   onLogout,
+  admin,
   snapshot,
   children,
 }: DashboardShellProps) {
@@ -102,12 +105,14 @@ export function DashboardShell({
   }
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen overflow-x-clip bg-background text-foreground">
       {/* Desktop Obsidian Navigation Rail (full document height background) */}
       <aside className="hidden w-[248px] shrink-0 bg-sidebar lg:block">
         <div className="sticky top-0 h-screen">
           <SidebarRail
             navItems={navItems}
+            adminName={admin?.displayName}
+            adminEmail={admin?.email}
             onRequestLogout={handleRequestLogout}
           />
         </div>
@@ -128,8 +133,23 @@ export function DashboardShell({
           <div className="relative z-10 h-full w-[264px]">
             <SidebarRail
               navItems={navItems}
+              adminName={admin?.displayName}
+              adminEmail={admin?.email}
               onNavigate={() => setMobileNavOpen(false)}
               onCloseMobile={() => setMobileNavOpen(false)}
+              onOpenCommand={() => {
+                setMobileNavOpen(false)
+                setCommandOpen(true)
+              }}
+              onExportCsv={() => {
+                setMobileNavOpen(false)
+                handleExportCsv()
+              }}
+              onExportJson={() => {
+                setMobileNavOpen(false)
+                handleExportJson()
+              }}
+              canExport={Boolean(snapshot)}
               onRequestLogout={handleRequestLogout}
             />
           </div>
@@ -166,6 +186,7 @@ export function DashboardShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <TopUtilityBar
           month={month}
+          availableMonths={snapshot?.availableMonths}
           onMonthChange={onMonthChange}
           currency={currency}
           currencies={currencies}
