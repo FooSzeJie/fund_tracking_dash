@@ -88,7 +88,7 @@ export function KpiSparklineRibbon({
               item.dimmed && "opacity-45"
             )}
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-1.5 sm:gap-2">
               <div
                 className={cn(
                   "flex size-8 shrink-0 items-center justify-center rounded-[10px] sm:size-9",
@@ -99,7 +99,7 @@ export function KpiSparklineRibbon({
               </div>
               <span
                 className={cn(
-                  "rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums sm:px-2.5 sm:text-[11.5px]",
+                  "whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums sm:px-2.5 sm:text-[11.5px]",
                   item.deltaTone
                 )}
               >
@@ -111,7 +111,7 @@ export function KpiSparklineRibbon({
               <div className="text-xs font-medium text-muted-foreground sm:text-[12.5px]">
                 {item.label}
               </div>
-              <div className="mt-0.5 text-xl font-bold tracking-tight text-foreground tabular-nums sm:mt-1 sm:text-[26px]">
+              <div className="mt-0.5 text-lg font-bold tracking-tight text-foreground tabular-nums sm:mt-1 sm:text-[26px]">
                 {item.value}
               </div>
               <p className="mt-1 text-[11.5px] leading-snug text-muted-foreground tabular-nums sm:mt-1.5 sm:text-xs">

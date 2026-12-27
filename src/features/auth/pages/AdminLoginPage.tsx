@@ -1,21 +1,42 @@
 import { useState, type FormEvent } from "react"
-import { Languages, Lock, Mail, Moon, ShieldCheck, Sun } from "lucide-react"
-import { useI18n } from "@/i18n/I18nContext"
+import {
+  AlertCircle,
+  Languages,
+  Loader2,
+  Lock,
+  Mail,
+  Moon,
+  ShieldCheck,
+  Sun,
+} from "lucide-react"
 import { useTheme } from "@/app/providers/ThemeContext"
+import { useI18n } from "@/i18n/I18nContext"
+import { extractApiErrorMessage } from "@/shared/api/http-client"
 
 interface AdminLoginPageProps {
-  onSignIn: () => void
+  onSignIn: (email: string, password: string) => Promise<void>
 }
 
 export function AdminLoginPage({ onSignIn }: AdminLoginPageProps) {
   const { locale, toggleLocale, t } = useI18n()
   const { theme, toggleTheme } = useTheme()
-  const [email, setEmail] = useState("jayden@financeadmin.my")
-  const [password, setPassword] = useState("••••••••••••")
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    onSignIn()
+    if (submitting) return
+    setErrorMessage(null)
+    setSubmitting(true)
+    try {
+      await onSignIn(email, password)
+    } catch (err) {
+      setErrorMessage(extractApiErrorMessage(err, t.auth.signInFailed))
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -25,29 +46,37 @@ export function AdminLoginPage({ onSignIn }: AdminLoginPageProps) {
         <button
           type="button"
           onClick={toggleTheme}
-          aria-label={theme === "light" ? t.controls.dark : t.controls.light}
-          title={theme === "light" ? t.controls.dark : t.controls.light}
+          aria-label={
+            theme === "light" ? t.controls.switchToDark : t.controls.switchToLight
+          }
+          title={
+            theme === "light" ? t.controls.switchToDark : t.controls.switchToLight
+          }
           className="inline-flex size-9 items-center justify-center rounded-[10px] border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {theme === "light" ? (
-            <Moon className="size-4" strokeWidth={1.75} />
-          ) : (
             <Sun className="size-4" strokeWidth={1.75} />
+          ) : (
+            <Moon className="size-4" strokeWidth={1.75} />
           )}
         </button>
 
         <button
           type="button"
           onClick={toggleLocale}
-          aria-label="Toggle language"
-          title={locale === "en" ? "切换到中文" : "Switch to English"}
+          aria-label={
+            locale === "en" ? t.controls.switchToZh : t.controls.switchToEn
+          }
+          title={
+            locale === "en" ? t.controls.switchToZh : t.controls.switchToEn
+          }
           className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-border bg-card px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Languages
             className="size-3.5 text-muted-foreground"
             strokeWidth={1.75}
           />
-          <span>{locale === "en" ? "中文" : "EN"}</span>
+          <span>{locale === "en" ? "EN" : "中文"}</span>
         </button>
       </header>
 
@@ -78,6 +107,16 @@ export function AdminLoginPage({ onSignIn }: AdminLoginPageProps) {
               </p>
             </div>
 
+            {errorMessage && (
+              <div
+                role="alert"
+                className="mt-4 flex items-start gap-2 rounded-xl bg-expense-soft px-3.5 py-2.5 text-xs font-medium text-expense"
+              >
+                <AlertCircle className="mt-0.5 size-4 shrink-0" strokeWidth={1.9} />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div className="space-y-1.5">
                 <label
@@ -94,10 +133,13 @@ export function AdminLoginPage({ onSignIn }: AdminLoginPageProps) {
                   <input
                     id="admin-email"
                     type="email"
+                    autoComplete="email"
                     required
+                    disabled={submitting}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="h-10 w-full rounded-[10px] border border-control-border bg-card pr-3 pl-9 text-sm text-foreground outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-ring/25"
+                    placeholder={t.auth.emailPlaceholder}
+                    className="h-10 w-full rounded-[10px] border border-control-border bg-card pr-3 pl-9 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-brand focus:ring-2 focus:ring-ring/25 disabled:opacity-60"
                   />
                 </div>
               </div>
@@ -117,24 +159,25 @@ export function AdminLoginPage({ onSignIn }: AdminLoginPageProps) {
                   <input
                     id="admin-password"
                     type="password"
+                    autoComplete="current-password"
                     required
+                    disabled={submitting}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="h-10 w-full rounded-[10px] border border-control-border bg-card pr-3 pl-9 text-sm text-foreground outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-ring/25"
+                    placeholder="••••••••"
+                    className="h-10 w-full rounded-[10px] border border-control-border bg-card pr-3 pl-9 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-brand focus:ring-2 focus:ring-ring/25 disabled:opacity-60"
                   />
                 </div>
               </div>
 
               <button
                 type="submit"
-                className="inline-flex h-10 w-full items-center justify-center rounded-[10px] bg-primary px-4 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                disabled={submitting}
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[10px] bg-primary px-4 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60"
               >
-                {t.auth.signInButton}
+                {submitting && <Loader2 className="size-3.5 animate-spin" />}
+                <span>{t.auth.signInButton}</span>
               </button>
-
-              <p className="text-center text-xs text-muted-foreground">
-                {t.auth.demoHint}
-              </p>
             </form>
           </div>
 

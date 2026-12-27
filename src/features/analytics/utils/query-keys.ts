@@ -7,8 +7,9 @@ export const analyticsQueryKeys = {
   monthSnapshot: (
     month: string,
     scope: AnalyticsScope,
-    currency: ReportingCurrency,
-    simMode: "normal" | "error"
-  ) =>
-    [...analyticsQueryKeys.all, "snapshot", month, scope, currency, simMode] as const,
+    currency: ReportingCurrency
+  ) => [...analyticsQueryKeys.all, "snapshot", month, scope, currency] as const,
+  exchangeRates: () => [...analyticsQueryKeys.all, "exchange-rates"] as const,
+  exchangeSyncConfig: () =>
+    [...analyticsQueryKeys.all, "exchange-sync-config"] as const,
 }

@@ -36,8 +36,10 @@ export function OverviewPage({
     { id: "GROUP", label: t.controls.scopeTravel },
   ]
 
-  const topCorridors = data.fxCorridors.slice(0, 3)
-  const maxCorridorVol = topCorridors[0]?.volumeMyr ?? 1
+  const topCorridors = data.fxCorridors
+    .filter((fx) => fx.entries > 0)
+    .slice(0, 3)
+  const maxCorridorVol = Math.max(1, topCorridors[0]?.volumeMyr ?? 1)
   const topPayments = data.paymentTags.slice(0, 3)
 
   return (
@@ -50,8 +52,8 @@ export function OverviewPage({
           </h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
             <span>{t.pageSubtitles.overview}</span>
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-              {t.privacy.sampleTag}
+            <span className="rounded-full bg-savings-soft px-2 py-0.5 text-[11px] font-semibold text-savings-ink">
+              {t.privacy.liveTag}
             </span>
           </p>
         </div>
@@ -59,7 +61,7 @@ export function OverviewPage({
         <div
           role="tablist"
           aria-label={t.controls.scopeLabel}
-          className="inline-flex w-fit items-center gap-0.5 rounded-xl bg-muted p-1"
+          className="inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-xl bg-muted p-1"
         >
           {scopeOptions.map((opt) => {
             const active = scope === opt.id
@@ -71,7 +73,7 @@ export function OverviewPage({
                 aria-selected={active}
                 onClick={() => onScopeChange(opt.id)}
                 className={cn(
-                  "rounded-[9px] px-3 py-1.5 text-xs font-semibold transition-all",
+                  "whitespace-nowrap rounded-[9px] px-2.5 py-1.5 text-xs font-semibold transition-all sm:px-3",
                   active
                     ? "bg-card text-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground"
@@ -147,50 +149,56 @@ export function OverviewPage({
             </Link>
           </div>
 
-          <div className="divide-y divide-border">
-            {topCorridors.map((fx, idx) => {
-              const barPct = Math.max(
-                18,
-                Math.round((fx.volumeMyr / maxCorridorVol) * 100)
-              )
-              return (
-                <div
-                  key={fx.id}
-                  className="flex flex-col gap-2 py-3 text-[13px] first:pt-1 last:pb-0 sm:grid sm:grid-cols-[96px_1fr_auto_64px] sm:items-center sm:gap-3"
-                >
-                  <div className="flex items-center justify-between gap-2 sm:contents">
-                    <strong className="font-semibold text-foreground tabular-nums">
-                      {fx.fromCurrency} → {fx.toCurrency}
-                    </strong>
-                    <div className="flex items-center gap-2 sm:hidden">
+          {topCorridors.length === 0 ? (
+            <div className="flex flex-1 items-center justify-center py-8 text-center text-xs text-muted-foreground">
+              {t.payments.fxCorridorsEmpty}
+            </div>
+          ) : (
+            <div className="divide-y divide-border">
+              {topCorridors.map((fx, idx) => {
+                const barPct = Math.max(
+                  18,
+                  Math.round((fx.volumeMyr / maxCorridorVol) * 100)
+                )
+                return (
+                  <div
+                    key={fx.id}
+                    className="flex flex-col gap-2 py-3 text-[13px] first:pt-1 last:pb-0 sm:grid sm:grid-cols-[96px_1fr_auto_64px] sm:items-center sm:gap-3"
+                  >
+                    <div className="flex items-center justify-between gap-2 sm:contents">
                       <strong className="font-semibold text-foreground tabular-nums">
-                        {formatMoney(fx.volumeMyr, currency)}
+                        {fx.fromCurrency} → {fx.toCurrency}
                       </strong>
-                      <span className="rounded-full bg-travel-soft px-2 py-0.5 text-[11px] font-semibold text-travel-ink tabular-nums">
-                        {formatSignedDelta(fx.momDeltaPct)}
-                      </span>
+                      <div className="flex items-center gap-2 sm:hidden">
+                        <strong className="font-semibold text-foreground tabular-nums">
+                          {formatMoney(fx.volumeMyr, currency)}
+                        </strong>
+                        <span className="rounded-full bg-travel-soft px-2 py-0.5 text-[11px] font-semibold text-travel-ink tabular-nums">
+                          {formatSignedDelta(fx.momDeltaPct)}
+                        </span>
+                      </div>
                     </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${barPct}%`,
+                          backgroundColor:
+                            idx < 2 ? "var(--chart-1)" : "var(--chart-2)",
+                        }}
+                      />
+                    </div>
+                    <strong className="hidden text-right font-semibold text-foreground tabular-nums sm:block">
+                      {formatMoney(fx.volumeMyr, currency)}
+                    </strong>
+                    <span className="hidden rounded-full bg-travel-soft px-2 py-0.5 text-center text-[11px] font-semibold text-travel-ink tabular-nums sm:inline-block">
+                      {formatSignedDelta(fx.momDeltaPct)}
+                    </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${barPct}%`,
-                        backgroundColor:
-                          idx < 2 ? "var(--chart-1)" : "var(--chart-2)",
-                      }}
-                    />
-                  </div>
-                  <strong className="hidden text-right font-semibold text-foreground tabular-nums sm:block">
-                    {formatMoney(fx.volumeMyr, currency)}
-                  </strong>
-                  <span className="hidden rounded-full bg-travel-soft px-2 py-0.5 text-center text-[11px] font-semibold text-travel-ink tabular-nums sm:inline-block">
-                    {formatSignedDelta(fx.momDeltaPct)}
-                  </span>
-                </div>
-              )
-            })}
-          </div>
+                )
+              })}
+            </div>
+          )}
         </article>
 
         {/* Payment Methods (Tags Only — paired non-blended Daily & Travel tracks) */}
@@ -220,11 +228,11 @@ export function OverviewPage({
                   key={tag.id}
                   className="flex flex-col gap-2 py-3 text-[13px] first:pt-1 last:pb-0 sm:grid sm:grid-cols-[112px_1fr_auto] sm:items-center sm:gap-3"
                 >
-                  <div className="flex items-center justify-between gap-2 sm:contents">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 sm:contents">
                     <strong className="truncate font-semibold text-foreground">
                       {label}
                     </strong>
-                    <div className="flex items-center gap-3 text-xs tabular-nums sm:hidden">
+                    <div className="flex shrink-0 items-center gap-2.5 text-xs tabular-nums sm:hidden">
                       <span className="font-semibold text-brand-ink">
                         {formatPercent(tag.dailySharePct)} {t.common.dailyTag}
                       </span>

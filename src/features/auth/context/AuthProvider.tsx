@@ -1,42 +1,124 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react"
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
 import { ROUTES } from "@/config/routes"
-import { AuthContext, type AuthContextValue } from "@/features/auth/context/AuthContext"
+import {
+  adminGetMe,
+  adminLogin,
+  adminLogout,
+} from "@/features/auth/api/auth.api"
+import {
+  AuthContext,
+  type AuthContextValue,
+} from "@/features/auth/context/AuthContext"
 import { useI18n } from "@/i18n/I18nContext"
-
-const SESSION_KEY = "pft_superadmin_session"
-const TOKEN_KEY = "pft_superadmin_token"
+import {
+  clearAuthSession,
+  getAccessToken,
+  getRefreshToken,
+  getStoredAdminProfile,
+  setAuthSession,
+  subscribeSessionExpired,
+  type StoredAdminProfile,
+} from "@/shared/api/http-client"
 
 /**
- * Manages Superadmin session state. Defaults to signed-in during preview mode
- * until explicitly signed out; ready to wire into Spring Boot /api/v1/auth endpoints.
+ * Manages live Superadmin JWT session state backed by Spring Boot /api/v1/admin/auth.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { t } = useI18n()
   const navigate = useNavigate()
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    if (typeof window === "undefined") return true
-    return window.sessionStorage.getItem(SESSION_KEY) !== "signed_out"
-  })
+  const queryClient = useQueryClient()
 
-  const signOut = useCallback(() => {
-    window.sessionStorage.setItem(SESSION_KEY, "signed_out")
-    window.localStorage.removeItem(TOKEN_KEY)
+  const [admin, setAdmin] = useState<StoredAdminProfile | null>(() =>
+    getAccessToken() ? getStoredAdminProfile() : null
+  )
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() =>
+    Boolean(getAccessToken())
+  )
+  const [isRestoring, setIsRestoring] = useState<boolean>(() =>
+    Boolean(getAccessToken())
+  )
+
+  useEffect(() => {
+    const unsubscribe = subscribeSessionExpired(() => {
+      setAdmin(null)
+      setIsAuthenticated(false)
+      setIsRestoring(false)
+      queryClient.clear()
+    })
+    return unsubscribe
+  }, [queryClient])
+
+  useEffect(() => {
+    if (!getAccessToken()) {
+      return
+    }
+    let cancelled = false
+    adminGetMe()
+      .then((profile) => {
+        if (cancelled) return
+        const currentAccess = getAccessToken()
+        const currentRefresh = getRefreshToken()
+        if (currentAccess && currentRefresh) {
+          setAuthSession(currentAccess, currentRefresh, profile)
+        }
+        setAdmin(profile)
+        setIsAuthenticated(true)
+      })
+      .catch(() => {
+        if (cancelled) return
+        clearAuthSession()
+        setAdmin(null)
+        setIsAuthenticated(false)
+        queryClient.clear()
+      })
+      .finally(() => {
+        if (!cancelled) setIsRestoring(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [queryClient])
+
+  const signIn = useCallback(
+    async (email: string, password: string) => {
+      const auth = await adminLogin(email, password)
+      setAuthSession(auth.accessToken, auth.refreshToken, auth.admin)
+      setAdmin(auth.admin)
+      setIsAuthenticated(true)
+      queryClient.clear()
+      navigate(ROUTES.overview, { replace: true })
+      toast.success(`${t.auth.signedInToast} (${auth.admin.displayName})`)
+    },
+    [navigate, queryClient, t.auth.signedInToast]
+  )
+
+  const signOut = useCallback(async () => {
+    const refreshToken = getRefreshToken()
+    try {
+      await adminLogout(refreshToken)
+    } catch {
+      // Clear local session even if backend session was already invalidated.
+    }
+    clearAuthSession()
+    setAdmin(null)
     setIsAuthenticated(false)
+    queryClient.clear()
     toast.success(t.auth.signedOutToast)
-  }, [t.auth.signedOutToast])
-
-  const signIn = useCallback(() => {
-    window.sessionStorage.removeItem(SESSION_KEY)
-    setIsAuthenticated(true)
-    navigate(ROUTES.overview, { replace: true })
-    toast.success(t.auth.signedInToast)
-  }, [navigate, t.auth.signedInToast])
+  }, [queryClient, t.auth.signedOutToast])
 
   const value = useMemo<AuthContextValue>(
-    () => ({ isAuthenticated, signIn, signOut }),
-    [isAuthenticated, signIn, signOut]
+    () => ({ isAuthenticated, isRestoring, admin, signIn, signOut }),
+    [isAuthenticated, isRestoring, admin, signIn, signOut]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

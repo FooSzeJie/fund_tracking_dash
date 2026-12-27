@@ -7,6 +7,7 @@ import {
   Users,
 } from "lucide-react"
 import { toast } from "sonner"
+import { AddCurrencyDialog } from "@/app/layout/AddCurrencyDialog"
 import { CommandPalette } from "@/app/layout/CommandPalette"
 import { SidebarRail, type SidebarNavItem } from "@/app/layout/SidebarRail"
 import { TopUtilityBar } from "@/app/layout/TopUtilityBar"
@@ -18,14 +19,22 @@ import {
 } from "@/features/analytics/utils/export-analytics"
 import { LogoutConfirmDialog } from "@/features/auth/components/LogoutConfirmDialog"
 import { useI18n } from "@/i18n/I18nContext"
-import type { ReportingCurrency } from "@/shared/types/currency"
+import type { StoredAdminProfile } from "@/shared/api/http-client"
+import type {
+  CurrencyDefinition,
+  ReportingCurrency,
+} from "@/shared/types/currency"
 
 interface DashboardShellProps {
   month: string
   onMonthChange: (nextMonth: string) => void
   currency: ReportingCurrency
+  currencies: CurrencyDefinition[]
   onCurrencyChange: (currency: ReportingCurrency) => void
+  onAddCurrency: (definition: CurrencyDefinition) => void
+  onRemoveCurrency: (code: string) => void
   onLogout: () => void
+  admin?: StoredAdminProfile | null
   snapshot?: PlatformAnalyticsSnapshot
   children: ReactNode
 }
@@ -34,8 +43,12 @@ export function DashboardShell({
   month,
   onMonthChange,
   currency,
+  currencies,
   onCurrencyChange,
+  onAddCurrency,
+  onRemoveCurrency,
   onLogout,
+  admin,
   snapshot,
   children,
 }: DashboardShellProps) {
@@ -43,6 +56,7 @@ export function DashboardShell({
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [commandOpen, setCommandOpen] = useState(false)
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
+  const [addCurrencyOpen, setAddCurrencyOpen] = useState(false)
 
   const navItems = useMemo<SidebarNavItem[]>(
     () => [
@@ -91,12 +105,14 @@ export function DashboardShell({
   }
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen overflow-x-clip bg-background text-foreground">
       {/* Desktop Obsidian Navigation Rail (full document height background) */}
       <aside className="hidden w-[248px] shrink-0 bg-sidebar lg:block">
         <div className="sticky top-0 h-screen">
           <SidebarRail
             navItems={navItems}
+            adminName={admin?.displayName}
+            adminEmail={admin?.email}
             onRequestLogout={handleRequestLogout}
           />
         </div>
@@ -117,8 +133,23 @@ export function DashboardShell({
           <div className="relative z-10 h-full w-[264px]">
             <SidebarRail
               navItems={navItems}
+              adminName={admin?.displayName}
+              adminEmail={admin?.email}
               onNavigate={() => setMobileNavOpen(false)}
               onCloseMobile={() => setMobileNavOpen(false)}
+              onOpenCommand={() => {
+                setMobileNavOpen(false)
+                setCommandOpen(true)
+              }}
+              onExportCsv={() => {
+                setMobileNavOpen(false)
+                handleExportCsv()
+              }}
+              onExportJson={() => {
+                setMobileNavOpen(false)
+                handleExportJson()
+              }}
+              canExport={Boolean(snapshot)}
               onRequestLogout={handleRequestLogout}
             />
           </div>
@@ -131,6 +162,14 @@ export function DashboardShell({
         onClose={() => setCommandOpen(false)}
         navItems={navItems}
         snapshot={snapshot}
+      />
+
+      {/* Add Reporting Currency Modal */}
+      <AddCurrencyDialog
+        open={addCurrencyOpen}
+        existingCodes={currencies.map((c) => c.code)}
+        onClose={() => setAddCurrencyOpen(false)}
+        onAdd={onAddCurrency}
       />
 
       {/* Sign Out Confirmation Modal */}
@@ -147,9 +186,13 @@ export function DashboardShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <TopUtilityBar
           month={month}
+          availableMonths={snapshot?.availableMonths}
           onMonthChange={onMonthChange}
           currency={currency}
+          currencies={currencies}
           onCurrencyChange={onCurrencyChange}
+          onOpenAddCurrency={() => setAddCurrencyOpen(true)}
+          onRemoveCurrency={onRemoveCurrency}
           canExport={Boolean(snapshot)}
           onExportCsv={handleExportCsv}
           onExportJson={handleExportJson}

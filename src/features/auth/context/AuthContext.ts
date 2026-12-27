@@ -1,9 +1,12 @@
 import { createContext, useContext } from "react"
+import type { StoredAdminProfile } from "@/shared/api/http-client"
 
 export interface AuthContextValue {
   isAuthenticated: boolean
-  signIn: () => void
-  signOut: () => void
+  isRestoring: boolean
+  admin: StoredAdminProfile | null
+  signIn: (email: string, password: string) => Promise<void>
+  signOut: () => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

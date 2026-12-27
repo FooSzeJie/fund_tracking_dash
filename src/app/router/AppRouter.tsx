@@ -39,17 +39,33 @@ const PaymentMixPage = lazy(() =>
 )
 
 export function AppRouter() {
-  const { isAuthenticated, signIn, signOut } = useAuth()
-  const { month, setMonth, scope, setScope, currency, setCurrency } =
-    useAnalyticsFilters()
+  const { isAuthenticated, isRestoring, admin, signIn, signOut } = useAuth()
+  const {
+    month,
+    setMonth,
+    scope,
+    setScope,
+    currency,
+    setCurrency,
+    currencies,
+    addCurrency,
+    removeCurrency,
+  } = useAnalyticsFilters()
 
   const query = usePlatformAnalytics({
     month,
     scope,
     currency,
-    simulateError: false,
-    simulateDelayMs: 0,
+    enabled: isAuthenticated && !isRestoring,
   })
+
+  if (isRestoring) {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col justify-center bg-background px-4 py-8 sm:px-8">
+        <AnalyticsSkeleton />
+      </div>
+    )
+  }
 
   if (!isAuthenticated) {
     return <AdminLoginPage onSignIn={signIn} />
@@ -64,8 +80,12 @@ export function AppRouter() {
       month={month}
       onMonthChange={setMonth}
       currency={currency}
+      currencies={currencies}
       onCurrencyChange={setCurrency}
-      onLogout={signOut}
+      onAddCurrency={addCurrency}
+      onRemoveCurrency={removeCurrency}
+      onLogout={() => void signOut()}
+      admin={admin}
       snapshot={snapshot}
     >
       {showSkeleton ? (

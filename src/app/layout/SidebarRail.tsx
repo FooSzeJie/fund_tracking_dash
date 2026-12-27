@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react"
-import { LogOut, ShieldCheck, X } from "lucide-react"
+import { Download, LogOut, Search, ShieldCheck, X } from "lucide-react"
 import { NavLink } from "react-router"
 import { ROUTES, type AppRoutePath } from "@/config/routes"
 import { useI18n } from "@/i18n/I18nContext"
@@ -13,18 +13,40 @@ export interface SidebarNavItem {
 
 interface SidebarRailProps {
   navItems: SidebarNavItem[]
+  adminName?: string
+  adminEmail?: string
   onNavigate?: () => void
   onCloseMobile?: () => void
+  onOpenCommand?: () => void
+  onExportCsv?: () => void
+  onExportJson?: () => void
+  canExport?: boolean
   onRequestLogout: () => void
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return "SA"
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0] ?? ""}${parts[parts.length - 1][0] ?? ""}`.toUpperCase()
 }
 
 export function SidebarRail({
   navItems,
+  adminName,
+  adminEmail,
   onNavigate,
   onCloseMobile,
+  onOpenCommand,
+  onExportCsv,
+  onExportJson,
+  canExport = false,
   onRequestLogout,
 }: SidebarRailProps) {
   const { t } = useI18n()
+  const displayName = adminName?.trim() || t.adminRole
+  const subtitle = adminEmail?.trim() || t.adminRole
+  const initials = getInitials(displayName)
 
   return (
     <div className="flex h-full flex-col justify-between bg-sidebar px-4 py-5 text-sidebar-foreground">
@@ -96,8 +118,47 @@ export function SidebarRail({
         </nav>
       </div>
 
-      {/* Bottom Privacy Status + Superadmin Profile + Logout */}
+      {/* Bottom Mobile Quick Actions + Privacy Status + Profile */}
       <div className="space-y-3 pt-4">
+        {/* Quick Search & Export accessible inside mobile drawer without crowding the 360px top bar */}
+        {onCloseMobile && (
+          <div className="space-y-2 border-t border-sidebar-border pt-3 sm:hidden">
+            {onOpenCommand && (
+              <button
+                type="button"
+                onClick={onOpenCommand}
+                className="flex h-10 w-full items-center gap-2.5 rounded-[10px] bg-[var(--sidebar-well)] px-3 text-xs font-medium text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-white"
+              >
+                <Search className="size-4 shrink-0" strokeWidth={1.75} />
+                <span className="truncate">{t.common.searchPlaceholder}</span>
+              </button>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              {onExportCsv && (
+                <button
+                  type="button"
+                  disabled={!canExport}
+                  onClick={onExportCsv}
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] bg-sidebar-primary px-3 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-40"
+                >
+                  <Download className="size-3.5" strokeWidth={2} />
+                  <span>{t.controls.exportCsv}</span>
+                </button>
+              )}
+              {onExportJson && (
+                <button
+                  type="button"
+                  disabled={!canExport}
+                  onClick={onExportJson}
+                  className="inline-flex h-10 items-center justify-center rounded-[10px] border border-sidebar-border bg-[var(--sidebar-well)] px-3 text-xs font-semibold text-white transition-colors hover:bg-sidebar-accent disabled:opacity-40"
+                >
+                  {t.controls.exportJson}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         <div className="flex items-center gap-2 rounded-[10px] bg-emerald-500/12 px-3 py-2.5 text-[11.5px] font-semibold text-emerald-300">
           <ShieldCheck
             className="size-4 shrink-0 text-emerald-400"
@@ -109,14 +170,14 @@ export function SidebarRail({
         <div className="flex items-center justify-between gap-2 rounded-xl bg-[var(--sidebar-well)] p-2.5">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-slate-800 text-xs font-bold text-slate-200">
-              JD
+              {initials}
             </div>
             <div className="min-w-0">
               <div className="truncate text-xs font-semibold text-white">
-                {t.adminName}
+                {displayName}
               </div>
               <div className="truncate text-[11px] text-sidebar-muted">
-                {t.adminRole}
+                {subtitle}
               </div>
             </div>
           </div>

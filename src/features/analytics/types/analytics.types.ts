@@ -41,8 +41,8 @@ export interface CategoryMetric {
 
 export interface FxCorridorMetric {
   id: string
-  fromCurrency: "SGD" | "JPY" | "THB" | "USD"
-  toCurrency: "MYR"
+  fromCurrency: string
+  toCurrency: string
   activeGroups: number
   entries: number
   avgLockedRate: number
@@ -84,6 +84,22 @@ export interface CohortPreferenceBreakdown {
   }
 }
 
+export type UserAccountStatus = "ACTIVE" | "INACTIVE"
+
+export interface PlatformUserRecord {
+  id: string
+  displayName: string
+  maskedEmail: string
+  homeCurrency: string
+  language: "en" | "zh"
+  themeMode: "LIGHT" | "DARK" | "SYSTEM"
+  dailyEntries30d: number
+  activeGroups: number
+  status: UserAccountStatus
+  joinedAt: string
+  lastActiveAt: string
+}
+
 export interface PlatformAnalyticsSnapshot {
   month: string
   availableMonths: string[]
@@ -117,4 +133,5 @@ export interface PlatformAnalyticsSnapshot {
   paymentTags: PaymentTagMetric[]
   customPaymentClusters: CustomPaymentCluster[]
   preferences: CohortPreferenceBreakdown
+  users: PlatformUserRecord[]
 }
