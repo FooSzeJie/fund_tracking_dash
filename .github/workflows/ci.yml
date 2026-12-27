@@ -29,12 +29,15 @@ jobs:
         run: npm ci
 
       - name: Lint
+        id: lint
         run: npm run lint
 
       - name: Typecheck
+        id: typecheck
         run: npx tsc -b
 
       - name: Build for Cloudflare
+        id: build
         run: npx cf build
 
       - name: Notify Discord
@@ -42,49 +45,119 @@ jobs:
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           JOB_STATUS: ${{ job.status }}
+          EVENT_NAME: ${{ github.event_name }}
           REPO: ${{ github.repository }}
-          BRANCH: ${{ github.ref_name }}
+          SERVER_URL: ${{ github.server_url }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
           ACTOR: ${{ github.actor }}
-          COMMIT_SHA: ${{ github.sha }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REF_NAME: ${{ github.ref_name }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          LINT_OUTCOME: ${{ steps.lint.outcome }}
+          TYPECHECK_OUTCOME: ${{ steps.typecheck.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          LIVE_URL: https://fund-tracking-dash.jaydenfoo02.workers.dev
         run: |
-          # Skip safely if the secret hasn't been configured yet
           if [ -z "$DISCORD_WEBHOOK_URL" ]; then
             echo "DISCORD_WEBHOOK_URL secret is not set; skipping notification."
             exit 0
           fi
 
-          # Pick green (pass) or red (fail) embed color (Discord uses decimal numbers)
-          if [ "$JOB_STATUS" = "success" ]; then
-            TITLE="✅ CI Passed — $REPO"
-            COLOR=3066993
-          else
-            TITLE="❌ CI Failed — $REPO"
-            COLOR=15158332
-          fi
+          step_icon() {
+            case "$1" in
+              success) echo "✅" ;;
+              failure) echo "❌" ;;
+              skipped) echo "⏭️" ;;
+              *)       echo "⚪" ;;
+            esac
+          }
 
           SHORT_SHA="${COMMIT_SHA:0:7}"
+          RUN_URL="$SERVER_URL/$REPO/actions/runs/$RUN_ID"
+          COMMIT_URL="$SERVER_URL/$REPO/commit/$COMMIT_SHA"
+          ACTOR_URL="$SERVER_URL/$ACTOR"
+          AVATAR_URL="https://github.com/$ACTOR.png"
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
-          # Build valid JSON safely with jq (prevents broken JSON from special characters)
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            ENV_LABEL="Pull Request (#$PR_NUMBER)"
+            BRANCH_DISPLAY="\`$HEAD_REF\` → \`$BASE_REF\`"
+            SUMMARY="$PR_TITLE"
+            LINKS="[View Logs]($RUN_URL)  •  [View PR #$PR_NUMBER]($PR_URL)  •  [Production Site]($LIVE_URL)"
+            if [ "$JOB_STATUS" = "success" ]; then
+              TITLE="🔍 PR #$PR_NUMBER Ready to Merge"
+              COLOR=3900150
+            else
+              TITLE="❌ PR #$PR_NUMBER Checks Failed"
+              COLOR=15680580
+            fi
+          else
+            ENV_LABEL="Production (Cloudflare)"
+            BRANCH_DISPLAY="\`$REF_NAME\`"
+            SUMMARY=$(printf '%s' "$COMMIT_MSG" | head -n 1)
+            LINKS="[View Logs]($RUN_URL)  •  [Open Live Dashboard]($LIVE_URL)"
+            if [ "$JOB_STATUS" = "success" ]; then
+              TITLE="🚀 Production Deploy Verified"
+              COLOR=1096065
+            else
+              TITLE="🚨 Production CI Failed"
+              COLOR=15680580
+            fi
+          fi
+
+          if [ -z "$SUMMARY" ]; then
+            SUMMARY=$(git log -1 --pretty=%s 2>/dev/null || echo "No commit message")
+          fi
+          if [ ${#SUMMARY} -gt 120 ]; then
+            SUMMARY="${SUMMARY:0:117}..."
+          fi
+
+          CHECKS="$(step_icon "$LINT_OUTCOME") Lint   $(step_icon "$TYPECHECK_OUTCOME") Typecheck   $(step_icon "$BUILD_OUTCOME") Cloudflare Build"
+          CHANGE_VALUE="[\`$SHORT_SHA\`]($COMMIT_URL) — $SUMMARY"
+
           PAYLOAD=$(jq -n \
+            --arg repo "$REPO" \
+            --arg repo_url "$SERVER_URL/$REPO" \
+            --arg avatar "$AVATAR_URL" \
             --arg title "$TITLE" \
+            --arg run_url "$RUN_URL" \
             --argjson color "$COLOR" \
-            --arg branch "$BRANCH" \
-            --arg actor "$ACTOR" \
-            --arg sha "$SHORT_SHA" \
-            --arg url "$RUN_URL" \
+            --arg env_label "$ENV_LABEL" \
+            --arg branch "$BRANCH_DISPLAY" \
+            --arg actor "[$ACTOR]($ACTOR_URL)" \
+            --arg checks "$CHECKS" \
+            --arg change "$CHANGE_VALUE" \
+            --arg links "$LINKS" \
+            --arg footer "GitHub Actions • Run #$RUN_NUMBER • $REPO" \
+            --arg timestamp "$TIMESTAMP" \
             '{
+              username: "Deployment Bot",
               embeds: [{
+                author: {
+                  name: $repo,
+                  url: $repo_url,
+                  icon_url: $avatar
+                },
                 title: $title,
-                url: $url,
+                url: $run_url,
                 color: $color,
                 fields: [
+                  { name: "Environment", value: $env_label, inline: true },
                   { name: "Branch", value: $branch, inline: true },
-                  { name: "Triggered by", value: $actor, inline: true },
-                  { name: "Commit", value: $sha, inline: true }
-                ]
+                  { name: "Triggered By", value: $actor, inline: true },
+                  { name: "Checks", value: $checks, inline: false },
+                  { name: "Change", value: $change, inline: false },
+                  { name: "Quick Links", value: $links, inline: false }
+                ],
+                footer: { text: $footer },
+                timestamp: $timestamp
               }]
             }')
 
-          # Send the POST request to your Discord #deployment-notification webhook
           curl -fsS -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
