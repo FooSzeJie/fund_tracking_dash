@@ -9,6 +9,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table"
+import { TablePagination } from "@/shared/components/ui/table-pagination"
+import { usePagination } from "@/shared/hooks/use-pagination"
 import {
   formatInteger,
   formatMoney,
@@ -26,6 +28,7 @@ export function DailyVsTravelPage({ data, currency }: DailyVsTravelPageProps) {
   const { t } = useI18n()
   const { kpis } = data
   const outflowShare = Number((100 - kpis.medianSavingsRate).toFixed(1))
+  const fxPagination = usePagination(data.fxCorridors)
 
   return (
     <div className="flex flex-col gap-5">
@@ -259,7 +262,7 @@ export function DailyVsTravelPage({ data, currency }: DailyVsTravelPageProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {data.fxCorridors.map((fx) => (
+            {fxPagination.pageItems.map((fx) => (
               <TableRow key={fx.id}>
                 <TableCell className="px-5 py-3.5 font-semibold text-brand tabular-nums">
                   {fx.fromCurrency} → {fx.toCurrency}
@@ -288,6 +291,17 @@ export function DailyVsTravelPage({ data, currency }: DailyVsTravelPageProps) {
             ))}
           </TableBody>
         </Table>
+
+        <TablePagination
+          page={fxPagination.page}
+          pageSize={fxPagination.pageSize}
+          totalItems={fxPagination.totalItems}
+          totalPages={fxPagination.totalPages}
+          startIndex={fxPagination.startIndex}
+          endIndex={fxPagination.endIndex}
+          onPageChange={fxPagination.setPage}
+          onPageSizeChange={fxPagination.setPageSize}
+        />
       </article>
     </div>
   )

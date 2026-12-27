@@ -19,6 +19,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table"
+import { TablePagination } from "@/shared/components/ui/table-pagination"
+import { usePagination } from "@/shared/hooks/use-pagination"
 import { cn } from "@/shared/utils/cn"
 import {
   formatInteger,
@@ -35,6 +37,7 @@ interface PaymentMixPageProps {
 
 export function PaymentMixPage({ data, currency }: PaymentMixPageProps) {
   const { t } = useI18n()
+  const paymentPagination = usePagination(data.paymentTags)
 
   const resolveName = useCallback(
     (key: string) => t.paymentNames[key as keyof typeof t.paymentNames] ?? key,
@@ -254,7 +257,7 @@ export function PaymentMixPage({ data, currency }: PaymentMixPageProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {data.paymentTags.map((tag) => (
+            {paymentPagination.pageItems.map((tag) => (
               <TableRow key={tag.id}>
                 <TableCell className="px-5 py-3.5 font-semibold text-foreground">
                   {resolveName(tag.nameKey)}
@@ -301,6 +304,17 @@ export function PaymentMixPage({ data, currency }: PaymentMixPageProps) {
             ))}
           </TableBody>
         </Table>
+
+        <TablePagination
+          page={paymentPagination.page}
+          pageSize={paymentPagination.pageSize}
+          totalItems={paymentPagination.totalItems}
+          totalPages={paymentPagination.totalPages}
+          startIndex={paymentPagination.startIndex}
+          endIndex={paymentPagination.endIndex}
+          onPageChange={paymentPagination.setPage}
+          onPageSizeChange={paymentPagination.setPageSize}
+        />
       </article>
     </div>
   )

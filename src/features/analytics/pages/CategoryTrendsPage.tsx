@@ -25,6 +25,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table"
+import { TablePagination } from "@/shared/components/ui/table-pagination"
+import { usePagination } from "@/shared/hooks/use-pagination"
 import { cn } from "@/shared/utils/cn"
 import {
   formatInteger,
@@ -85,6 +87,8 @@ export function CategoryTrendsPage({
     })
   }, [combinedRows, originFilter, query, sortBy, resolveName, resolvePayment])
 
+  const categoryPagination = usePagination(filteredRows)
+
   const shiftChartData = useMemo(
     () =>
       data.categories.map((c) => ({
@@ -104,6 +108,7 @@ export function CategoryTrendsPage({
     setQuery("")
     setOriginFilter("ALL")
     setSortBy("volume")
+    categoryPagination.resetPage()
   }
 
   return (
@@ -203,7 +208,10 @@ export function CategoryTrendsPage({
               <input
                 type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                  categoryPagination.resetPage()
+                }}
                 placeholder={t.categories.searchPlaceholder}
                 aria-label={t.categories.searchPlaceholder}
                 className="h-9 w-60 rounded-[10px] border border-border bg-muted/50 pr-3 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus-visible:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -212,7 +220,10 @@ export function CategoryTrendsPage({
 
             <select
               value={originFilter}
-              onChange={(e) => setOriginFilter(e.target.value as OriginFilter)}
+              onChange={(e) => {
+                setOriginFilter(e.target.value as OriginFilter)
+                categoryPagination.resetPage()
+              }}
               aria-label={t.categories.colOrigin}
               className="h-9 rounded-[10px] border border-border bg-card px-2.5 text-xs font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
@@ -223,7 +234,10 @@ export function CategoryTrendsPage({
 
             <select
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortField)}
+              onChange={(e) => {
+                setSortBy(e.target.value as SortField)
+                categoryPagination.resetPage()
+              }}
               aria-label="Sort categories"
               className="h-9 rounded-[10px] border border-border bg-card px-2.5 text-xs font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
@@ -241,104 +255,118 @@ export function CategoryTrendsPage({
             onReset={handleReset}
           />
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-muted/40 hover:bg-muted/40">
-                <TableHead className="w-14 px-5 text-xs font-semibold text-muted-foreground">
-                  {t.categories.colRank}
-                </TableHead>
-                <TableHead className="px-5 text-xs font-semibold text-muted-foreground">
-                  {t.categories.colCategory}
-                </TableHead>
-                <TableHead className="px-5 text-xs font-semibold text-muted-foreground">
-                  {t.categories.colOrigin}
-                </TableHead>
-                <TableHead className="px-5 text-right text-xs font-semibold text-muted-foreground">
-                  {t.categories.colEntries}
-                </TableHead>
-                <TableHead className="px-5 text-right text-xs font-semibold text-muted-foreground">
-                  {t.categories.colAvgTicket}
-                </TableHead>
-                <TableHead className="px-5 text-right text-xs font-semibold text-muted-foreground">
-                  {t.categories.colVolume}
-                </TableHead>
-                <TableHead className="px-5 text-right text-xs font-semibold text-muted-foreground">
-                  {t.categories.colShare}
-                </TableHead>
-                <TableHead className="px-5 text-right text-xs font-semibold text-muted-foreground">
-                  {t.categories.colTopTag}
-                </TableHead>
-                <TableHead className="px-5 text-right text-xs font-semibold text-muted-foreground">
-                  {t.categories.colMom}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredRows.map((cat, idx) => (
-                <TableRow key={cat.id}>
-                  <TableCell className="px-5 py-3.5 text-xs font-semibold text-muted-foreground tabular-nums">
-                    #{idx + 1}
-                  </TableCell>
-                  <TableCell className="px-5 py-3.5">
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className="size-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: cat.color }}
-                      />
-                      <span className="font-semibold text-foreground">
-                        {resolveName(cat)}
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="px-5 py-3.5">
-                    <span
-                      className={cn(
-                        "inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
-                        cat.origin === "SYSTEM"
-                          ? "bg-muted text-muted-foreground"
-                          : "bg-violet-soft text-violet-accent"
-                      )}
-                    >
-                      {cat.origin === "SYSTEM"
-                        ? t.overview.systemOrigin
-                        : `${t.overview.customOrigin}${cat.customTagCount ? ` · ${cat.customTagCount}` : ""}`}
-                    </span>
-                  </TableCell>
-                  <TableCell className="px-5 py-3.5 text-right tabular-nums">
-                    {formatInteger(cat.entries)}
-                  </TableCell>
-                  <TableCell className="px-5 py-3.5 text-right text-muted-foreground tabular-nums">
-                    {formatMoney(cat.avgTicketMyr, currency, { decimals: 2 })}
-                  </TableCell>
-                  <TableCell className="px-5 py-3.5 text-right font-semibold tabular-nums">
-                    {formatMoney(cat.volumeMyr, currency)}
-                  </TableCell>
-                  <TableCell className="px-5 py-3.5 text-right tabular-nums">
-                    {formatPercent(cat.sharePct)}
-                  </TableCell>
-                  <TableCell className="px-5 py-3.5 text-right">
-                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground tabular-nums">
-                      {resolvePayment(cat.topPaymentTagKey)} ({cat.topPaymentSharePct}%)
-                    </span>
-                  </TableCell>
-                  <TableCell className="px-5 py-3.5 text-right tabular-nums">
-                    <span
-                      className={cn(
-                        "rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                        cat.momDeltaPct >= 15
-                          ? "bg-violet-soft text-violet-accent"
-                          : cat.momDeltaPct >= 0
-                            ? "bg-savings-soft text-savings-ink"
-                            : "bg-muted text-muted-foreground"
-                      )}
-                    >
-                      {formatSignedDelta(cat.momDeltaPct)}
-                    </span>
-                  </TableCell>
+          <>
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/40 hover:bg-muted/40">
+                  <TableHead className="w-14 px-5 text-xs font-semibold text-muted-foreground">
+                    {t.categories.colRank}
+                  </TableHead>
+                  <TableHead className="px-5 text-xs font-semibold text-muted-foreground">
+                    {t.categories.colCategory}
+                  </TableHead>
+                  <TableHead className="px-5 text-xs font-semibold text-muted-foreground">
+                    {t.categories.colOrigin}
+                  </TableHead>
+                  <TableHead className="px-5 text-right text-xs font-semibold text-muted-foreground">
+                    {t.categories.colEntries}
+                  </TableHead>
+                  <TableHead className="px-5 text-right text-xs font-semibold text-muted-foreground">
+                    {t.categories.colAvgTicket}
+                  </TableHead>
+                  <TableHead className="px-5 text-right text-xs font-semibold text-muted-foreground">
+                    {t.categories.colVolume}
+                  </TableHead>
+                  <TableHead className="px-5 text-right text-xs font-semibold text-muted-foreground">
+                    {t.categories.colShare}
+                  </TableHead>
+                  <TableHead className="px-5 text-right text-xs font-semibold text-muted-foreground">
+                    {t.categories.colTopTag}
+                  </TableHead>
+                  <TableHead className="px-5 text-right text-xs font-semibold text-muted-foreground">
+                    {t.categories.colMom}
+                  </TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {categoryPagination.pageItems.map((cat, idx) => (
+                  <TableRow key={cat.id}>
+                    <TableCell className="px-5 py-3.5 text-xs font-semibold text-muted-foreground tabular-nums">
+                      #{categoryPagination.startIndex + idx + 1}
+                    </TableCell>
+                    <TableCell className="px-5 py-3.5">
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className="size-2.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: cat.color }}
+                        />
+                        <span className="font-semibold text-foreground">
+                          {resolveName(cat)}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="px-5 py-3.5">
+                      <span
+                        className={cn(
+                          "inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                          cat.origin === "SYSTEM"
+                            ? "bg-muted text-muted-foreground"
+                            : "bg-violet-soft text-violet-accent"
+                        )}
+                      >
+                        {cat.origin === "SYSTEM"
+                          ? t.overview.systemOrigin
+                          : `${t.overview.customOrigin}${cat.customTagCount ? ` · ${cat.customTagCount}` : ""}`}
+                      </span>
+                    </TableCell>
+                    <TableCell className="px-5 py-3.5 text-right tabular-nums">
+                      {formatInteger(cat.entries)}
+                    </TableCell>
+                    <TableCell className="px-5 py-3.5 text-right text-muted-foreground tabular-nums">
+                      {formatMoney(cat.avgTicketMyr, currency, { decimals: 2 })}
+                    </TableCell>
+                    <TableCell className="px-5 py-3.5 text-right font-semibold tabular-nums">
+                      {formatMoney(cat.volumeMyr, currency)}
+                    </TableCell>
+                    <TableCell className="px-5 py-3.5 text-right tabular-nums">
+                      {formatPercent(cat.sharePct)}
+                    </TableCell>
+                    <TableCell className="px-5 py-3.5 text-right">
+                      <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground tabular-nums">
+                        {resolvePayment(cat.topPaymentTagKey)} (
+                        {cat.topPaymentSharePct}%)
+                      </span>
+                    </TableCell>
+                    <TableCell className="px-5 py-3.5 text-right tabular-nums">
+                      <span
+                        className={cn(
+                          "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                          cat.momDeltaPct >= 15
+                            ? "bg-violet-soft text-violet-accent"
+                            : cat.momDeltaPct >= 0
+                              ? "bg-savings-soft text-savings-ink"
+                              : "bg-muted text-muted-foreground"
+                        )}
+                      >
+                        {formatSignedDelta(cat.momDeltaPct)}
+                      </span>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+
+            <TablePagination
+              page={categoryPagination.page}
+              pageSize={categoryPagination.pageSize}
+              totalItems={categoryPagination.totalItems}
+              totalPages={categoryPagination.totalPages}
+              startIndex={categoryPagination.startIndex}
+              endIndex={categoryPagination.endIndex}
+              onPageChange={categoryPagination.setPage}
+              onPageSizeChange={categoryPagination.setPageSize}
+            />
+          </>
         )}
       </article>
     </div>
