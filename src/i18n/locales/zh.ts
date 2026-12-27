@@ -96,6 +96,7 @@ export const zh: TranslationDict = {
     loginTitle: "登录财务管理台",
     loginSubtitle: "输入超级管理员账号以查看匿名聚合平台分析数据。",
     emailLabel: "管理员邮箱",
+    emailPlaceholder: "邮箱",
     passwordLabel: "密码",
     signInButton: "登录工作区",
     privacyFoot: "仅展示匿名聚合群组指标 · 个人消费明细始终隐藏",

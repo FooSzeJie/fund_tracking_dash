@@ -138,7 +138,7 @@ export function AdminLoginPage({ onSignIn }: AdminLoginPageProps) {
                     disabled={submitting}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@jaydenfinance.my"
+                    placeholder={t.auth.emailPlaceholder}
                     className="h-10 w-full rounded-[10px] border border-control-border bg-card pr-3 pl-9 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-brand focus:ring-2 focus:ring-ring/25 disabled:opacity-60"
                   />
                 </div>

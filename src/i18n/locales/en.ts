@@ -95,6 +95,7 @@ export const en = {
     loginSubtitle:
       "Enter your superadmin credentials to access anonymized platform analytics.",
     emailLabel: "Admin email",
+    emailPlaceholder: "Email",
     passwordLabel: "Password",
     signInButton: "Sign in to Workspace",
     privacyFoot:
