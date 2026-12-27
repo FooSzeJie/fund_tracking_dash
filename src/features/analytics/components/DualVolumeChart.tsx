@@ -109,30 +109,30 @@ export function DualVolumeChart({
       </div>
 
       {/* Inline Series Legend */}
-      <div className="mt-3 flex flex-wrap items-center gap-4 text-xs font-semibold">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold">
         {activeTab === "volume" ? (
           <>
             {scope !== "GROUP" && (
-              <span className="inline-flex items-center gap-1.5 text-brand">
-                <span className="size-2 rounded-full bg-[var(--chart-1)]" />
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-brand">
+                <span className="size-2 shrink-0 rounded-full bg-[var(--chart-1)]" />
                 {t.overview.dailySeries}
               </span>
             )}
             {scope !== "DAILY" && (
-              <span className="inline-flex items-center gap-1.5 text-travel-ink">
-                <span className="size-2 rounded-full bg-[var(--chart-2)]" />
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-travel-ink">
+                <span className="size-2 shrink-0 rounded-full bg-[var(--chart-2)]" />
                 {t.overview.travelSeries}
               </span>
             )}
           </>
         ) : (
           <>
-            <span className="inline-flex items-center gap-1.5 text-brand">
-              <span className="size-2 rounded-full bg-[var(--chart-1)]" />
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-brand">
+              <span className="size-2 shrink-0 rounded-full bg-[var(--chart-1)]" />
               {t.overview.mauSeries}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-savings-ink">
-              <span className="size-2 rounded-full bg-[var(--chart-3)]" />
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-savings-ink">
+              <span className="size-2 shrink-0 rounded-full bg-[var(--chart-3)]" />
               {t.overview.newUsersSeries}
             </span>
           </>

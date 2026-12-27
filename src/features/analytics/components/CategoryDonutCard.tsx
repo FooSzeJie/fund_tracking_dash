@@ -64,7 +64,12 @@ export function CategoryDonutCard({
     return mapped
   }, [categories, t.categoryNames, t.overview.otherBucket])
 
-  const activeSlice = activeIndex !== null ? slices[activeIndex] : null
+  const hasVolume = totalDailyMyr > 0 && slices.some((s) => s.value > 0)
+  const pieData = hasVolume
+    ? slices
+    : [{ id: "empty_ring", name: "", value: 1, sharePct: 0, color: "var(--muted)" }]
+  const activeSlice =
+    hasVolume && activeIndex !== null ? slices[activeIndex] : null
 
   return (
     <article className="studio-card flex h-full flex-col p-5">
@@ -83,44 +88,48 @@ export function CategoryDonutCard({
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
-                data={slices}
+                data={pieData}
                 dataKey="value"
                 nameKey="name"
                 innerRadius={56}
                 outerRadius={78}
-                paddingAngle={2.5}
+                paddingAngle={hasVolume ? 2.5 : 0}
                 stroke="none"
                 isAnimationActive={false}
-                onMouseEnter={(_, idx) => setActiveIndex(idx)}
+                onMouseEnter={(_, idx) => hasVolume && setActiveIndex(idx)}
                 onMouseLeave={() => setActiveIndex(null)}
               >
-                {slices.map((slice, idx) => (
+                {pieData.map((slice, idx) => (
                   <Cell
                     key={slice.id}
                     fill={slice.color}
                     opacity={
-                      activeIndex === null || activeIndex === idx ? 1 : 0.35
+                      !hasVolume || activeIndex === null || activeIndex === idx
+                        ? 1
+                        : 0.35
                     }
                   />
                 ))}
               </Pie>
-              <Tooltip
-                content={({ active, payload }) => {
-                  if (!active || !payload?.length) return null
-                  const row = payload[0].payload as (typeof slices)[number]
-                  return (
-                    <div className="rounded-xl border border-border bg-popover px-3 py-2 text-xs shadow-md tabular-nums">
-                      <div className="font-semibold text-foreground">
-                        {row.name}
+              {hasVolume && (
+                <Tooltip
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null
+                    const row = payload[0].payload as (typeof slices)[number]
+                    return (
+                      <div className="rounded-xl border border-border bg-popover px-3 py-2 text-xs shadow-md tabular-nums">
+                        <div className="font-semibold text-foreground">
+                          {row.name}
+                        </div>
+                        <div className="mt-0.5 text-muted-foreground">
+                          {formatMoney(row.value, currency)} ·{" "}
+                          {formatPercent(row.sharePct)}
+                        </div>
                       </div>
-                      <div className="mt-0.5 text-muted-foreground">
-                        {formatMoney(row.value, currency)} ·{" "}
-                        {formatPercent(row.sharePct)}
-                      </div>
-                    </div>
-                  )
-                }}
-              />
+                    )
+                  }}
+                />
+              )}
             </PieChart>
           </ResponsiveContainer>
 
