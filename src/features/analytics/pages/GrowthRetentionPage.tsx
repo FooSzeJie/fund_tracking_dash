@@ -29,10 +29,27 @@ export function GrowthRetentionPage({ data }: GrowthRetentionPageProps) {
   const { locale, t } = useI18n()
   const activePoint =
     data.trajectory.find((pt) => pt.month === data.month) ??
-    data.trajectory[data.trajectory.length - 1]
-  const stickiness = Number(
-    ((activePoint.wau / activePoint.mau) * 100).toFixed(1)
-  )
+    data.trajectory[data.trajectory.length - 1] ?? {
+      month: data.month,
+      mau: 0,
+      wau: 0,
+      newUsers: 0,
+      d7Retention: 0,
+      d30Retention: 0,
+      d90Retention: 0,
+      dailyVolumeMyr: 0,
+      dailyEntries: 0,
+      medianSavingsRate: 0,
+      travelVolumeMyr: 0,
+      travelEntries: 0,
+      activeGroups: 0,
+      sharedGroups: 0,
+      personalGroups: 0,
+    }
+  const stickiness =
+    activePoint.mau > 0
+      ? Number(((activePoint.wau / activePoint.mau) * 100).toFixed(1))
+      : 0
 
   const chartData = useMemo(
     () =>
@@ -83,27 +100,27 @@ export function GrowthRetentionPage({ data }: GrowthRetentionPageProps) {
         </h1>
         <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
           <span>{t.pageSubtitles.growth}</span>
-          <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium">
-            {t.privacy.sampleTag}
+          <span className="rounded-full bg-savings-soft px-2 py-0.5 text-[11px] font-semibold text-savings-ink">
+            {t.privacy.liveTag}
           </span>
         </p>
       </div>
 
       {/* 4 Spaced Summary Cards */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {summaryCards.map((item) => {
           const Icon = item.icon
           return (
-            <article key={item.label} className="studio-card p-5">
+            <article key={item.label} className="studio-card p-3.5 sm:p-5">
               <div
-                className={`flex size-9 items-center justify-center rounded-[10px] ${item.iconBg}`}
+                className={`flex size-8 items-center justify-center rounded-[10px] sm:size-9 ${item.iconBg}`}
               >
-                <Icon className="size-[18px]" strokeWidth={1.85} />
+                <Icon className="size-4 sm:size-[18px]" strokeWidth={1.85} />
               </div>
-              <div className="mt-3.5 text-[12.5px] font-medium text-muted-foreground">
+              <div className="mt-3 text-xs font-medium text-muted-foreground sm:mt-3.5 sm:text-[12.5px]">
                 {item.label}
               </div>
-              <div className="mt-1 text-[26px] font-bold tracking-tight text-foreground tabular-nums">
+              <div className="mt-0.5 text-xl font-bold tracking-tight text-foreground tabular-nums sm:mt-1 sm:text-[26px]">
                 {item.value}
               </div>
             </article>
@@ -123,13 +140,13 @@ export function GrowthRetentionPage({ data }: GrowthRetentionPageProps) {
                 {t.growth.cohortSub}
               </p>
             </div>
-            <div className="flex items-center gap-4 text-xs font-semibold">
-              <span className="inline-flex items-center gap-1.5 text-brand">
-                <span className="size-2 rounded-full bg-[var(--chart-1)]" />
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-brand">
+                <span className="size-2 shrink-0 rounded-full bg-[var(--chart-1)]" />
                 {t.overview.mauSeries}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-savings-ink">
-                <span className="size-2 rounded-full bg-[var(--chart-3)]" />
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-savings-ink">
+                <span className="size-2 shrink-0 rounded-full bg-[var(--chart-3)]" />
                 {t.overview.newUsersSeries}
               </span>
             </div>
@@ -154,7 +171,10 @@ export function GrowthRetentionPage({ data }: GrowthRetentionPageProps) {
                   dy={6}
                 />
                 <YAxis
-                  tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}k`}
+                  allowDecimals={false}
+                  tickFormatter={(v: number) =>
+                    v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v)
+                  }
                   tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
@@ -217,17 +237,17 @@ export function GrowthRetentionPage({ data }: GrowthRetentionPageProps) {
                 {t.growth.retentionSub}
               </p>
             </div>
-            <div className="flex items-center gap-3 text-xs font-semibold">
-              <span className="inline-flex items-center gap-1 text-savings-ink">
-                <span className="size-2 rounded-full bg-[var(--chart-3)]" />
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1 whitespace-nowrap text-savings-ink">
+                <span className="size-2 shrink-0 rounded-full bg-[var(--chart-3)]" />
                 D7
               </span>
-              <span className="inline-flex items-center gap-1 text-brand">
-                <span className="size-2 rounded-full bg-[var(--chart-1)]" />
+              <span className="inline-flex items-center gap-1 whitespace-nowrap text-brand">
+                <span className="size-2 shrink-0 rounded-full bg-[var(--chart-1)]" />
                 D30
               </span>
-              <span className="inline-flex items-center gap-1 text-violet-accent">
-                <span className="size-2 rounded-full bg-[var(--chart-4)]" />
+              <span className="inline-flex items-center gap-1 whitespace-nowrap text-violet-accent">
+                <span className="size-2 shrink-0 rounded-full bg-[var(--chart-4)]" />
                 D90
               </span>
             </div>
@@ -252,7 +272,7 @@ export function GrowthRetentionPage({ data }: GrowthRetentionPageProps) {
                   dy={6}
                 />
                 <YAxis
-                  domain={[45, 95]}
+                  domain={[0, 100]}
                   tickFormatter={(v: number) => `${v}%`}
                   tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
                   axisLine={false}
