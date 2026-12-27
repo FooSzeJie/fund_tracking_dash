@@ -1,5 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
-import { fetchPlatformAnalytics } from "@/features/analytics/api/analytics.api"
+import {
+  fetchAdminExchangeRates,
+  fetchAdminExchangeSyncConfig,
+  fetchPlatformAnalytics,
+} from "@/features/analytics/api/analytics.api"
 import {
   analyticsQueryKeys,
   type AnalyticsScope,
@@ -10,8 +14,7 @@ interface UsePlatformAnalyticsOptions {
   month: string
   scope: AnalyticsScope
   currency: ReportingCurrency
-  simulateError: boolean
-  simulateDelayMs: number
+  enabled?: boolean
 }
 
 export function usePlatformAnalytics(options: UsePlatformAnalyticsOptions) {
@@ -19,18 +22,36 @@ export function usePlatformAnalytics(options: UsePlatformAnalyticsOptions) {
     queryKey: analyticsQueryKeys.monthSnapshot(
       options.month,
       options.scope,
-      options.currency,
-      options.simulateError ? "error" : "normal"
+      options.currency
     ),
     queryFn: () =>
       fetchPlatformAnalytics({
         month: options.month,
         scope: options.scope,
         currency: options.currency,
-        simulateError: options.simulateError,
-        simulateDelayMs: options.simulateDelayMs,
       }),
+    enabled: options.enabled ?? true,
+    retry: false,
+    staleTime: 30_000,
+  })
+}
+
+export function useAdminExchangeRates(enabled: boolean) {
+  return useQuery({
+    queryKey: analyticsQueryKeys.exchangeRates(),
+    queryFn: fetchAdminExchangeRates,
+    enabled,
     retry: false,
     staleTime: 60_000,
+  })
+}
+
+export function useAdminExchangeSyncConfig(enabled: boolean) {
+  return useQuery({
+    queryKey: analyticsQueryKeys.exchangeSyncConfig(),
+    queryFn: fetchAdminExchangeSyncConfig,
+    enabled,
+    retry: false,
+    staleTime: 30_000,
   })
 }

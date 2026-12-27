@@ -1,56 +1,45 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react"
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
+import {
+  deleteAdminExchangeRate,
+  upsertAdminExchangeRate,
+} from "@/features/analytics/api/analytics.api"
 import {
   AnalyticsFiltersContext,
   type AnalyticsFiltersContextValue,
 } from "@/features/analytics/context/AnalyticsFiltersContext"
-import type { AnalyticsScope } from "@/features/analytics/utils/query-keys"
+import { useAdminExchangeRates } from "@/features/analytics/hooks/use-analytics"
+import {
+  analyticsQueryKeys,
+  type AnalyticsScope,
+} from "@/features/analytics/utils/query-keys"
+import { useAuth } from "@/features/auth/context/AuthContext"
 import { useI18n } from "@/i18n/I18nContext"
+import { extractApiErrorMessage } from "@/shared/api/http-client"
 import {
   DEFAULT_CURRENCIES,
+  PRESET_CURRENCIES,
   type CurrencyDefinition,
   type ReportingCurrency,
 } from "@/shared/types/currency"
 import { syncCurrencyRegistry } from "@/shared/utils/formatters"
 
-const CUSTOM_CURRENCIES_KEY = "pft_superadmin_custom_currencies"
+const PRESET_META = new Map(
+  [...DEFAULT_CURRENCIES, ...PRESET_CURRENCIES].map((c) => [c.code, c])
+)
 
-function readStoredCurrencies(): CurrencyDefinition[] {
-  if (typeof window === "undefined") {
-    syncCurrencyRegistry(DEFAULT_CURRENCIES)
-    return DEFAULT_CURRENCIES
-  }
-  try {
-    const raw = window.localStorage.getItem(CUSTOM_CURRENCIES_KEY)
-    if (!raw) {
-      syncCurrencyRegistry(DEFAULT_CURRENCIES)
-      return DEFAULT_CURRENCIES
-    }
-    const parsed = JSON.parse(raw) as unknown
-    if (!Array.isArray(parsed)) {
-      syncCurrencyRegistry(DEFAULT_CURRENCIES)
-      return DEFAULT_CURRENCIES
-    }
-    const builtInCodes = new Set(DEFAULT_CURRENCIES.map((c) => c.code))
-    const validCustom = parsed.filter(
-      (item): item is CurrencyDefinition =>
-        typeof item === "object" &&
-        item !== null &&
-        typeof item.code === "string" &&
-        /^[A-Z]{3}$/.test(item.code) &&
-        !builtInCodes.has(item.code) &&
-        typeof item.name === "string" &&
-        typeof item.symbol === "string" &&
-        typeof item.rateToMyr === "number" &&
-        item.rateToMyr > 0
-    )
-    const combined = [...DEFAULT_CURRENCIES, ...validCustom]
-    syncCurrencyRegistry(combined)
-    return combined
-  } catch {
-    syncCurrencyRegistry(DEFAULT_CURRENCIES)
-    return DEFAULT_CURRENCIES
-  }
+function getCurrentYearMonth(): string {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, "0")
+  return `${y}-${m}`
 }
 
 export function AnalyticsFiltersProvider({
@@ -59,57 +48,101 @@ export function AnalyticsFiltersProvider({
   children: ReactNode
 }) {
   const { t } = useI18n()
-  const [month, setMonth] = useState("2026-12")
-  const [scope, setScope] = useState<AnalyticsScope>("ALL_SEPARATED")
-  const [currencies, setCurrencies] =
-    useState<CurrencyDefinition[]>(readStoredCurrencies)
-  const [currency, setCurrency] = useState<ReportingCurrency>("MYR")
+  const { isAuthenticated } = useAuth()
+  const queryClient = useQueryClient()
 
-  const persistCustom = useCallback((nextList: CurrencyDefinition[]) => {
-    const customOnly = nextList.filter((item) => !item.isBuiltIn)
-    window.localStorage.setItem(
-      CUSTOM_CURRENCIES_KEY,
-      JSON.stringify(customOnly)
-    )
-  }, [])
+  const [month, setMonth] = useState<string>(getCurrentYearMonth)
+  const [scope, setScope] = useState<AnalyticsScope>("ALL_SEPARATED")
+  const [currency, setCurrency] = useState<ReportingCurrency>("MYR")
+  const [customMetadata, setCustomMetadata] = useState<
+    Record<string, { name: string; symbol: string }>
+  >({})
+
+  const ratesQuery = useAdminExchangeRates(isAuthenticated)
+
+  const currencies = useMemo<CurrencyDefinition[]>(() => {
+    const rateByFrom = new Map<string, number>()
+    for (const row of ratesQuery.data ?? []) {
+      if (row.toCurrency === "MYR" && row.rate > 0) {
+        rateByFrom.set(row.fromCurrency.toUpperCase(), Number(row.rate))
+      }
+    }
+
+    const builtIn = DEFAULT_CURRENCIES.map((def) => ({
+      ...def,
+      rateToMyr:
+        def.code === "MYR"
+          ? 1
+          : (rateByFrom.get(def.code) ?? def.rateToMyr),
+    }))
+    const builtInCodes = new Set(builtIn.map((c) => c.code))
+
+    const dynamic: CurrencyDefinition[] = []
+    for (const [code, rate] of rateByFrom.entries()) {
+      if (builtInCodes.has(code)) continue
+      const meta = customMetadata[code] ?? PRESET_META.get(code)
+      dynamic.push({
+        code,
+        name: meta?.name ?? code,
+        symbol: meta?.symbol ?? `${code} `,
+        rateToMyr: rate,
+        isBuiltIn: false,
+      })
+    }
+
+    dynamic.sort((a, b) => a.code.localeCompare(b.code))
+    return [...builtIn, ...dynamic]
+  }, [ratesQuery.data, customMetadata])
+
+  useEffect(() => {
+    syncCurrencyRegistry(currencies)
+  }, [currencies])
 
   const addCurrency = useCallback(
     (definition: CurrencyDefinition) => {
-      const normalized: CurrencyDefinition = {
-        code: definition.code.trim().toUpperCase(),
-        name: definition.name.trim() || definition.code.trim().toUpperCase(),
-        symbol: definition.symbol || `${definition.code.trim().toUpperCase()} `,
-        rateToMyr: definition.rateToMyr,
-        isBuiltIn: false,
-      }
-      setCurrencies((prev) => {
-        if (prev.some((c) => c.code === normalized.code)) return prev
-        const next = [...prev, normalized]
-        syncCurrencyRegistry(next)
-        persistCustom(next)
-        return next
+      const code = definition.code.trim().toUpperCase()
+      const name = definition.name.trim() || code
+      const symbol = definition.symbol || `${code} `
+
+      setCustomMetadata((prev) => ({
+        ...prev,
+        [code]: { name, symbol },
+      }))
+
+      void upsertAdminExchangeRate({
+        fromCurrency: code,
+        toCurrency: "MYR",
+        rate: definition.rateToMyr,
       })
-      setCurrency(normalized.code)
-      toast.success(`${t.currencyModal.added}: ${normalized.code}`)
+        .then(() => {
+          setCurrency(code)
+          void queryClient.invalidateQueries({ queryKey: analyticsQueryKeys.all })
+          toast.success(`${t.currencyModal.added}: ${code}`)
+        })
+        .catch((err) => {
+          toast.error(extractApiErrorMessage(err, t.states.errorTitle))
+        })
     },
-    [persistCustom, t.currencyModal.added]
+    [queryClient, t.currencyModal.added, t.states.errorTitle]
   )
 
   const removeCurrency = useCallback(
     (code: string) => {
       const upper = code.toUpperCase()
-      setCurrencies((prev) => {
-        const target = prev.find((c) => c.code === upper)
-        if (!target || target.isBuiltIn) return prev
-        const next = prev.filter((c) => c.code !== upper)
-        syncCurrencyRegistry(next)
-        persistCustom(next)
-        return next
-      })
-      setCurrency((active) => (active === upper ? "MYR" : active))
-      toast.success(`${t.currencyModal.removed}: ${upper}`)
+      const target = currencies.find((c) => c.code === upper)
+      if (!target || target.isBuiltIn) return
+
+      void deleteAdminExchangeRate(upper, "MYR")
+        .then(() => {
+          setCurrency((active) => (active === upper ? "MYR" : active))
+          void queryClient.invalidateQueries({ queryKey: analyticsQueryKeys.all })
+          toast.success(`${t.currencyModal.removed}: ${upper}`)
+        })
+        .catch((err) => {
+          toast.error(extractApiErrorMessage(err, t.states.errorTitle))
+        })
     },
-    [persistCustom, t.currencyModal.removed]
+    [currencies, queryClient, t.currencyModal.removed, t.states.errorTitle]
   )
 
   const value = useMemo<AnalyticsFiltersContextValue>(

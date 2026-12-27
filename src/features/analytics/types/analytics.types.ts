@@ -41,8 +41,8 @@ export interface CategoryMetric {
 
 export interface FxCorridorMetric {
   id: string
-  fromCurrency: "SGD" | "JPY" | "THB" | "USD"
-  toCurrency: "MYR"
+  fromCurrency: string
+  toCurrency: string
   activeGroups: number
   entries: number
   avgLockedRate: number
@@ -84,7 +84,7 @@ export interface CohortPreferenceBreakdown {
   }
 }
 
-export type UserAccountStatus = "ACTIVE" | "INACTIVE" | "SUSPENDED"
+export type UserAccountStatus = "ACTIVE" | "INACTIVE"
 
 export interface PlatformUserRecord {
   id: string
