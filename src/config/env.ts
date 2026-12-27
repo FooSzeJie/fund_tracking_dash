@@ -12,17 +12,6 @@ function parseAppEnv(raw: string | undefined): AppEnv {
   )
 }
 
-function parseBooleanFlag(
-  raw: string | undefined,
-  key: string,
-  fallback: boolean
-): boolean {
-  if (raw === undefined || raw === "") return fallback
-  if (raw === "true") return true
-  if (raw === "false") return false
-  throw new Error(`Invalid ${key}="${raw}". Expected "true" or "false".`)
-}
-
 function parsePositiveInt(
   raw: string | undefined,
   key: string,
@@ -62,10 +51,5 @@ export const env = {
     import.meta.env.VITE_API_TIMEOUT_MS,
     "VITE_API_TIMEOUT_MS",
     12_000
-  ),
-  useLiveApi: parseBooleanFlag(
-    import.meta.env.VITE_USE_LIVE_API,
-    "VITE_USE_LIVE_API",
-    false
   ),
 } as const
