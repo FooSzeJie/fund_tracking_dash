@@ -1,25 +1,49 @@
 import type { Locale } from "@/i18n/types"
-import type { ReportingCurrency } from "@/shared/types/currency"
+import {
+  DEFAULT_CURRENCIES,
+  type CurrencyDefinition,
+  type ReportingCurrency,
+} from "@/shared/types/currency"
 
-export type { ReportingCurrency }
+export type { CurrencyDefinition, ReportingCurrency }
 
-const MYR_TO_REPORTING: Record<ReportingCurrency, number> = {
-  MYR: 1,
-  SGD: 1 / 3.3,
-  USD: 1 / 4.42,
+const currencyRegistry = new Map<string, CurrencyDefinition>(
+  DEFAULT_CURRENCIES.map((c) => [c.code, c])
+)
+
+/**
+ * Syncs runtime currency definitions (built-in + superadmin-added currencies)
+ * into the formatter lookup table so all charts, KPIs, and tables convert consistently.
+ */
+export function syncCurrencyRegistry(currencies: CurrencyDefinition[]) {
+  currencyRegistry.clear()
+  for (const def of DEFAULT_CURRENCIES) {
+    currencyRegistry.set(def.code, def)
+  }
+  for (const def of currencies) {
+    currencyRegistry.set(def.code.toUpperCase(), def)
+  }
 }
 
-const CURRENCY_PREFIX: Record<ReportingCurrency, string> = {
-  MYR: "RM ",
-  SGD: "SGD ",
-  USD: "USD ",
+export function getCurrencyDefinition(code: string): CurrencyDefinition {
+  const normalized = code.toUpperCase()
+  return (
+    currencyRegistry.get(normalized) ?? {
+      code: normalized,
+      name: normalized,
+      symbol: `${normalized} `,
+      rateToMyr: 1,
+    }
+  )
 }
 
 export function convertFromMyr(
   amountMyr: number,
   currency: ReportingCurrency
 ): number {
-  return amountMyr * MYR_TO_REPORTING[currency]
+  const def = getCurrencyDefinition(currency)
+  const safeRate = def.rateToMyr > 0 ? def.rateToMyr : 1
+  return amountMyr / safeRate
 }
 
 export function formatMoney(
@@ -27,12 +51,16 @@ export function formatMoney(
   currency: ReportingCurrency,
   options?: { compact?: boolean; decimals?: number }
 ): string {
-  const converted = convertFromMyr(amountMyr, currency)
-  const prefix = CURRENCY_PREFIX[currency]
+  const def = getCurrencyDefinition(currency)
+  const converted = convertFromMyr(amountMyr, def.code)
+  const prefix = def.symbol
 
   if (options?.compact) {
     const abs = Math.abs(converted)
     const sign = converted < 0 ? "-" : ""
+    if (abs >= 1_000_000_000) {
+      return `${sign}${prefix}${(abs / 1_000_000_000).toFixed(2)}B`
+    }
     if (abs >= 1_000_000) {
       return `${sign}${prefix}${(abs / 1_000_000).toFixed(2)}M`
     }

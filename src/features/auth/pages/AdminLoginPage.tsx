@@ -25,29 +25,37 @@ export function AdminLoginPage({ onSignIn }: AdminLoginPageProps) {
         <button
           type="button"
           onClick={toggleTheme}
-          aria-label={theme === "light" ? t.controls.dark : t.controls.light}
-          title={theme === "light" ? t.controls.dark : t.controls.light}
+          aria-label={
+            theme === "light" ? t.controls.switchToDark : t.controls.switchToLight
+          }
+          title={
+            theme === "light" ? t.controls.switchToDark : t.controls.switchToLight
+          }
           className="inline-flex size-9 items-center justify-center rounded-[10px] border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {theme === "light" ? (
-            <Moon className="size-4" strokeWidth={1.75} />
-          ) : (
             <Sun className="size-4" strokeWidth={1.75} />
+          ) : (
+            <Moon className="size-4" strokeWidth={1.75} />
           )}
         </button>
 
         <button
           type="button"
           onClick={toggleLocale}
-          aria-label="Toggle language"
-          title={locale === "en" ? "切换到中文" : "Switch to English"}
+          aria-label={
+            locale === "en" ? t.controls.switchToZh : t.controls.switchToEn
+          }
+          title={
+            locale === "en" ? t.controls.switchToZh : t.controls.switchToEn
+          }
           className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-border bg-card px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Languages
             className="size-3.5 text-muted-foreground"
             strokeWidth={1.75}
           />
-          <span>{locale === "en" ? "中文" : "EN"}</span>
+          <span>{locale === "en" ? "EN" : "中文"}</span>
         </button>
       </header>
 

@@ -40,8 +40,17 @@ const PaymentMixPage = lazy(() =>
 
 export function AppRouter() {
   const { isAuthenticated, signIn, signOut } = useAuth()
-  const { month, setMonth, scope, setScope, currency, setCurrency } =
-    useAnalyticsFilters()
+  const {
+    month,
+    setMonth,
+    scope,
+    setScope,
+    currency,
+    setCurrency,
+    currencies,
+    addCurrency,
+    removeCurrency,
+  } = useAnalyticsFilters()
 
   const query = usePlatformAnalytics({
     month,
@@ -64,7 +73,10 @@ export function AppRouter() {
       month={month}
       onMonthChange={setMonth}
       currency={currency}
+      currencies={currencies}
       onCurrencyChange={setCurrency}
+      onAddCurrency={addCurrency}
+      onRemoveCurrency={removeCurrency}
       onLogout={signOut}
       snapshot={snapshot}
     >

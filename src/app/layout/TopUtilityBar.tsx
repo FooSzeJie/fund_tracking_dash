@@ -8,12 +8,13 @@ import {
   Search,
   Sun,
 } from "lucide-react"
+import { CurrencyMenu } from "@/app/layout/CurrencyMenu"
 import { useTheme } from "@/app/providers/ThemeContext"
 import { AVAILABLE_MONTHS } from "@/features/analytics/api/mock-telemetry"
 import { useI18n } from "@/i18n/I18nContext"
-import {
-  REPORTING_CURRENCIES,
-  type ReportingCurrency,
+import type {
+  CurrencyDefinition,
+  ReportingCurrency,
 } from "@/shared/types/currency"
 import { formatYearMonth } from "@/shared/utils/formatters"
 
@@ -21,7 +22,10 @@ interface TopUtilityBarProps {
   month: string
   onMonthChange: (nextMonth: string) => void
   currency: ReportingCurrency
+  currencies: CurrencyDefinition[]
   onCurrencyChange: (currency: ReportingCurrency) => void
+  onOpenAddCurrency: () => void
+  onRemoveCurrency: (code: string) => void
   canExport: boolean
   onExportCsv: () => void
   onExportJson: () => void
@@ -33,7 +37,10 @@ export function TopUtilityBar({
   month,
   onMonthChange,
   currency,
+  currencies,
   onCurrencyChange,
+  onOpenAddCurrency,
+  onRemoveCurrency,
   canExport,
   onExportCsv,
   onExportJson,
@@ -109,21 +116,14 @@ export function TopUtilityBar({
             </button>
           </div>
 
-          {/* Reporting Currency Selector */}
-          <select
-            aria-label={t.controls.currencyLabel}
-            value={currency}
-            onChange={(e) =>
-              onCurrencyChange(e.target.value as ReportingCurrency)
-            }
-            className="h-9 rounded-[10px] border border-border bg-card px-2 text-xs font-semibold text-foreground tabular-nums outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring sm:px-2.5"
-          >
-            {REPORTING_CURRENCIES.map((code) => (
-              <option key={code} value={code}>
-                {code}
-              </option>
-            ))}
-          </select>
+          {/* Dynamic Reporting Currency Picker (+ Add Currency) */}
+          <CurrencyMenu
+            currency={currency}
+            currencies={currencies}
+            onSelect={onCurrencyChange}
+            onOpenAdd={onOpenAddCurrency}
+            onRemove={onRemoveCurrency}
+          />
 
           {/* Secondary JSON Export */}
           <button
@@ -153,34 +153,46 @@ export function TopUtilityBar({
             className="mx-0.5 hidden h-5 w-px bg-border sm:block"
           />
 
-          {/* Theme Toggle */}
+          {/* Theme Toggle (displays current mode: Sun in Light, Moon in Dark) */}
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={theme === "light" ? t.controls.dark : t.controls.light}
-            title={theme === "light" ? t.controls.dark : t.controls.light}
+            aria-label={
+              theme === "light"
+                ? t.controls.switchToDark
+                : t.controls.switchToLight
+            }
+            title={
+              theme === "light"
+                ? t.controls.switchToDark
+                : t.controls.switchToLight
+            }
             className="inline-flex size-9 items-center justify-center rounded-[10px] border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {theme === "light" ? (
-              <Moon className="size-4" strokeWidth={1.75} />
-            ) : (
               <Sun className="size-4" strokeWidth={1.75} />
+            ) : (
+              <Moon className="size-4" strokeWidth={1.75} />
             )}
           </button>
 
-          {/* Language Toggle */}
+          {/* Language Toggle (displays current language: EN in English, 中文 in Chinese) */}
           <button
             type="button"
             onClick={toggleLocale}
-            aria-label="Toggle language"
-            title={locale === "en" ? "切换到中文" : "Switch to English"}
+            aria-label={
+              locale === "en" ? t.controls.switchToZh : t.controls.switchToEn
+            }
+            title={
+              locale === "en" ? t.controls.switchToZh : t.controls.switchToEn
+            }
             className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-border bg-card px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Languages
               className="hidden size-3.5 text-muted-foreground sm:inline"
               strokeWidth={1.75}
             />
-            <span>{locale === "en" ? "中文" : "EN"}</span>
+            <span>{locale === "en" ? "EN" : "中文"}</span>
           </button>
         </div>
       </div>

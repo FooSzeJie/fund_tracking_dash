@@ -7,6 +7,7 @@ import {
   Users,
 } from "lucide-react"
 import { toast } from "sonner"
+import { AddCurrencyDialog } from "@/app/layout/AddCurrencyDialog"
 import { CommandPalette } from "@/app/layout/CommandPalette"
 import { SidebarRail, type SidebarNavItem } from "@/app/layout/SidebarRail"
 import { TopUtilityBar } from "@/app/layout/TopUtilityBar"
@@ -18,13 +19,19 @@ import {
 } from "@/features/analytics/utils/export-analytics"
 import { LogoutConfirmDialog } from "@/features/auth/components/LogoutConfirmDialog"
 import { useI18n } from "@/i18n/I18nContext"
-import type { ReportingCurrency } from "@/shared/types/currency"
+import type {
+  CurrencyDefinition,
+  ReportingCurrency,
+} from "@/shared/types/currency"
 
 interface DashboardShellProps {
   month: string
   onMonthChange: (nextMonth: string) => void
   currency: ReportingCurrency
+  currencies: CurrencyDefinition[]
   onCurrencyChange: (currency: ReportingCurrency) => void
+  onAddCurrency: (definition: CurrencyDefinition) => void
+  onRemoveCurrency: (code: string) => void
   onLogout: () => void
   snapshot?: PlatformAnalyticsSnapshot
   children: ReactNode
@@ -34,7 +41,10 @@ export function DashboardShell({
   month,
   onMonthChange,
   currency,
+  currencies,
   onCurrencyChange,
+  onAddCurrency,
+  onRemoveCurrency,
   onLogout,
   snapshot,
   children,
@@ -43,6 +53,7 @@ export function DashboardShell({
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [commandOpen, setCommandOpen] = useState(false)
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
+  const [addCurrencyOpen, setAddCurrencyOpen] = useState(false)
 
   const navItems = useMemo<SidebarNavItem[]>(
     () => [
@@ -133,6 +144,14 @@ export function DashboardShell({
         snapshot={snapshot}
       />
 
+      {/* Add Reporting Currency Modal */}
+      <AddCurrencyDialog
+        open={addCurrencyOpen}
+        existingCodes={currencies.map((c) => c.code)}
+        onClose={() => setAddCurrencyOpen(false)}
+        onAdd={onAddCurrency}
+      />
+
       {/* Sign Out Confirmation Modal */}
       <LogoutConfirmDialog
         open={logoutConfirmOpen}
@@ -149,7 +168,10 @@ export function DashboardShell({
           month={month}
           onMonthChange={onMonthChange}
           currency={currency}
+          currencies={currencies}
           onCurrencyChange={onCurrencyChange}
+          onOpenAddCurrency={() => setAddCurrencyOpen(true)}
+          onRemoveCurrency={onRemoveCurrency}
           canExport={Boolean(snapshot)}
           onExportCsv={handleExportCsv}
           onExportJson={handleExportJson}
