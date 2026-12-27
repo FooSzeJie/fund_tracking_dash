@@ -11,6 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
+import { UserDirectoryCard } from "@/features/analytics/components/UserDirectoryCard"
 import type { PlatformAnalyticsSnapshot } from "@/features/analytics/types/analytics.types"
 import { useI18n } from "@/i18n/I18nContext"
 import {
@@ -422,6 +423,9 @@ export function GrowthRetentionPage({ data }: GrowthRetentionPageProps) {
           </div>
         </article>
       </section>
+
+      {/* Platform User Accounts Directory */}
+      <UserDirectoryCard users={data.users} />
     </div>
   )
 }
