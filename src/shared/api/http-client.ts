@@ -10,5 +10,6 @@ export const httpClient = axios.create({
   timeout: env.apiTimeoutMs,
   headers: {
     "Content-Type": "application/json",
+    ...(env.apiKey ? { "X-API-Key": env.apiKey } : {}),
   },
 })
