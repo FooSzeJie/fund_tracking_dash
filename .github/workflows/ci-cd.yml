@@ -1,0 +1,304 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [deploy]
+  workflow_dispatch:
+
+concurrency:
+  group: cicd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: CI — Lint, Typecheck & Build
+    runs-on: ubuntu-latest
+    outputs:
+      lint_outcome: ${{ steps.lint.outcome }}
+      typecheck_outcome: ${{ steps.typecheck.outcome }}
+      build_outcome: ${{ steps.build.outcome }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        id: lint
+        run: npm run lint
+
+      - name: Typecheck
+        id: typecheck
+        run: npx tsc -b
+
+      - name: Verify Cloudflare Build
+        id: build
+        run: npx cf build
+
+      - name: Notify Discord (CI Failed)
+        if: failure()
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          REPO: ${{ github.repository }}
+          SERVER_URL: ${{ github.server_url }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+          ACTOR: ${{ github.actor }}
+          REF_NAME: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          LINT_OUTCOME: ${{ steps.lint.outcome }}
+          TYPECHECK_OUTCOME: ${{ steps.typecheck.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          LIVE_URL: ${{ vars.LIVE_URL || 'https://fund-tracking-dash.jaydenfoo02.workers.dev' }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "DISCORD_WEBHOOK_URL secret is not set; skipping notification."
+            exit 0
+          fi
+
+          step_icon() {
+            case "$1" in
+              success) echo "✅" ;;
+              failure) echo "❌" ;;
+              skipped) echo "⏭️" ;;
+              *)       echo "⚪" ;;
+            esac
+          }
+
+          SHORT_SHA="${COMMIT_SHA:0:7}"
+          RUN_URL="$SERVER_URL/$REPO/actions/runs/$RUN_ID"
+          COMMIT_URL="$SERVER_URL/$REPO/commit/$COMMIT_SHA"
+          ACTOR_URL="$SERVER_URL/$ACTOR"
+          AVATAR_URL="https://github.com/$ACTOR.png"
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          CLEAN_LIVE_URL="${LIVE_URL%/}"
+
+          SUMMARY=$(printf '%s' "$COMMIT_MSG" | head -n 1)
+          if [ -z "$SUMMARY" ]; then
+            SUMMARY=$(git log -1 --pretty=%s 2>/dev/null || echo "Manual workflow run")
+          fi
+          if [ ${#SUMMARY} -gt 120 ]; then
+            SUMMARY="${SUMMARY:0:117}..."
+          fi
+
+          CI_CHECKS="$(step_icon "$LINT_OUTCOME") Lint   $(step_icon "$TYPECHECK_OUTCOME") Typecheck   $(step_icon "$BUILD_OUTCOME") Build"
+          CD_CHECKS="⏭️ Cloudflare Deploy   ⏭️ Live Check (blocked by CI)"
+          CHANGE_VALUE="[\`$SHORT_SHA\`]($COMMIT_URL) — $SUMMARY"
+          LINKS="[View Logs]($RUN_URL)  •  [Open Live Dashboard]($CLEAN_LIVE_URL)"
+
+          PAYLOAD=$(jq -n \
+            --arg repo "$REPO" \
+            --arg repo_url "$SERVER_URL/$REPO" \
+            --arg avatar "$AVATAR_URL" \
+            --arg title "🚨 Dashboard CI Failed (Deploy Blocked)" \
+            --arg run_url "$RUN_URL" \
+            --argjson color 15680580 \
+            --arg env_label "Production (Cloudflare)" \
+            --arg branch "\`$REF_NAME\`" \
+            --arg actor "[$ACTOR]($ACTOR_URL)" \
+            --arg ci_checks "$CI_CHECKS" \
+            --arg cd_checks "$CD_CHECKS" \
+            --arg change "$CHANGE_VALUE" \
+            --arg links "$LINKS" \
+            --arg footer "GitHub Actions • Run #$RUN_NUMBER • $REPO" \
+            --arg timestamp "$TIMESTAMP" \
+            '{
+              username: "Deployment Bot",
+              embeds: [{
+                author: {
+                  name: $repo,
+                  url: $repo_url,
+                  icon_url: $avatar
+                },
+                title: $title,
+                url: $run_url,
+                color: $color,
+                fields: [
+                  { name: "Environment", value: $env_label, inline: true },
+                  { name: "Branch", value: $branch, inline: true },
+                  { name: "Triggered By", value: $actor, inline: true },
+                  { name: "1. CI Checks", value: $ci_checks, inline: false },
+                  { name: "2. CD Deploy", value: $cd_checks, inline: false },
+                  { name: "Change", value: $change, inline: false },
+                  { name: "Quick Links", value: $links, inline: false }
+                ],
+                footer: { text: $footer },
+                timestamp: $timestamp
+              }]
+            }')
+
+          curl -fsS -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
+
+  cd:
+    name: CD — Deploy to Cloudflare Workers
+    needs: ci
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate Cloudflare Configuration
+        id: cf_config
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+          DASH_API_KEY: ${{ secrets.VITE_API_KEY_DASHBOARD || vars.VITE_API_KEY_DASHBOARD }}
+        run: |
+          missing=()
+          [ -z "$CF_TOKEN" ] && missing+=("secrets.CLOUDFLARE_API_TOKEN")
+          [ -z "$CF_ACCOUNT_ID" ] && missing+=("secrets.CLOUDFLARE_ACCOUNT_ID (or vars.CLOUDFLARE_ACCOUNT_ID)")
+          [ -z "$DASH_API_KEY" ] && missing+=("secrets.VITE_API_KEY_DASHBOARD (or vars.VITE_API_KEY_DASHBOARD)")
+
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Missing GitHub Actions CD configuration: ${missing[*]}"
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Production Bundle
+        id: prod_build
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'https://fund-tracking-be.cloud.run/api/v1' }}
+          VITE_API_KEY_DASHBOARD: ${{ secrets.VITE_API_KEY_DASHBOARD || vars.VITE_API_KEY_DASHBOARD }}
+        run: npx cf build
+
+      - name: Deploy to Cloudflare Workers
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx cf deploy --prebuilt --force
+
+      - name: Verify Live Dashboard
+        id: live_check
+        env:
+          LIVE_URL: ${{ vars.LIVE_URL || 'https://fund-tracking-dash.jaydenfoo02.workers.dev' }}
+        run: |
+          TARGET_URL="${LIVE_URL%/}"
+          echo "Checking live dashboard at $TARGET_URL"
+          curl -fsS --retry 4 --retry-delay 3 --retry-all-errors "$TARGET_URL/" > /dev/null
+          echo "Live dashboard returned HTTP 200."
+
+      - name: Notify Discord (CI/CD Result)
+        if: always()
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          JOB_STATUS: ${{ job.status }}
+          REPO: ${{ github.repository }}
+          SERVER_URL: ${{ github.server_url }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+          ACTOR: ${{ github.actor }}
+          REF_NAME: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          LINT_OUTCOME: ${{ needs.ci.outputs.lint_outcome }}
+          TYPECHECK_OUTCOME: ${{ needs.ci.outputs.typecheck_outcome }}
+          BUILD_OUTCOME: ${{ needs.ci.outputs.build_outcome }}
+          DEPLOY_OUTCOME: ${{ steps.deploy.outcome }}
+          LIVE_CHECK_OUTCOME: ${{ steps.live_check.outcome }}
+          LIVE_URL: ${{ vars.LIVE_URL || 'https://fund-tracking-dash.jaydenfoo02.workers.dev' }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "DISCORD_WEBHOOK_URL secret is not set; skipping notification."
+            exit 0
+          fi
+
+          step_icon() {
+            case "$1" in
+              success) echo "✅" ;;
+              failure) echo "❌" ;;
+              skipped) echo "⏭️" ;;
+              *)       echo "⚪" ;;
+            esac
+          }
+
+          SHORT_SHA="${COMMIT_SHA:0:7}"
+          RUN_URL="$SERVER_URL/$REPO/actions/runs/$RUN_ID"
+          COMMIT_URL="$SERVER_URL/$REPO/commit/$COMMIT_SHA"
+          ACTOR_URL="$SERVER_URL/$ACTOR"
+          AVATAR_URL="https://github.com/$ACTOR.png"
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          CLEAN_LIVE_URL="${LIVE_URL%/}"
+
+          SUMMARY=$(printf '%s' "$COMMIT_MSG" | head -n 1)
+          if [ -z "$SUMMARY" ]; then
+            SUMMARY=$(git log -1 --pretty=%s 2>/dev/null || echo "Manual workflow run")
+          fi
+          if [ ${#SUMMARY} -gt 120 ]; then
+            SUMMARY="${SUMMARY:0:117}..."
+          fi
+
+          CI_CHECKS="$(step_icon "$LINT_OUTCOME") Lint   $(step_icon "$TYPECHECK_OUTCOME") Typecheck   $(step_icon "$BUILD_OUTCOME") Build"
+          CD_CHECKS="$(step_icon "$DEPLOY_OUTCOME") Cloudflare Deploy   $(step_icon "$LIVE_CHECK_OUTCOME") Live Check"
+          CHANGE_VALUE="[\`$SHORT_SHA\`]($COMMIT_URL) — $SUMMARY"
+          LINKS="[View Logs]($RUN_URL)  •  [Open Live Dashboard]($CLEAN_LIVE_URL)"
+
+          if [ "$JOB_STATUS" = "success" ]; then
+            TITLE="🚀 Dashboard CI/CD Deployed"
+            COLOR=1096065
+          else
+            TITLE="🚨 Dashboard CD Failed"
+            COLOR=15680580
+          fi
+
+          PAYLOAD=$(jq -n \
+            --arg repo "$REPO" \
+            --arg repo_url "$SERVER_URL/$REPO" \
+            --arg avatar "$AVATAR_URL" \
+            --arg title "$TITLE" \
+            --arg run_url "$RUN_URL" \
+            --argjson color "$COLOR" \
+            --arg env_label "Production (Cloudflare)" \
+            --arg branch "\`$REF_NAME\`" \
+            --arg actor "[$ACTOR]($ACTOR_URL)" \
+            --arg ci_checks "$CI_CHECKS" \
+            --arg cd_checks "$CD_CHECKS" \
+            --arg change "$CHANGE_VALUE" \
+            --arg links "$LINKS" \
+            --arg footer "GitHub Actions • Run #$RUN_NUMBER • $REPO" \
+            --arg timestamp "$TIMESTAMP" \
+            '{
+              username: "Deployment Bot",
+              embeds: [{
+                author: {
+                  name: $repo,
+                  url: $repo_url,
+                  icon_url: $avatar
+                },
+                title: $title,
+                url: $run_url,
+                color: $color,
+                fields: [
+                  { name: "Environment", value: $env_label, inline: true },
+                  { name: "Branch", value: $branch, inline: true },
+                  { name: "Triggered By", value: $actor, inline: true },
+                  { name: "1. CI Checks", value: $ci_checks, inline: false },
+                  { name: "2. CD Deploy", value: $cd_checks, inline: false },
+                  { name: "Change", value: $change, inline: false },
+                  { name: "Quick Links", value: $links, inline: false }
+                ],
+                footer: { text: $footer },
+                timestamp: $timestamp
+              }]
+            }')
+
+          curl -fsS -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
